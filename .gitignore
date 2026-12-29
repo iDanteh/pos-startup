@@ -31,8 +31,12 @@ Thumbs.db
 *.njsproj
 *.sln
 
-# Claude Code internal
-.claude/
+# Claude Code — solo ignorar configuración local de la máquina
+.claude/settings.json
+.claude/settings.local.json
+.claude/todos/
+.claude/statsig/
+# .claude/memory/ se versiona intencionalmente (alinea agentes entre máquinas)
 
 # UI Kit assets (not part of the project)
 forecastly-*/
