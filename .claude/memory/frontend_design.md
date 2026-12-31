@@ -1,6 +1,6 @@
 ---
 name: Frontend Design System — Inspiración y decisiones
-description: UI kits de referencia, tokens de diseño y stack de frontend decidido para el POS
+description: UI kits de referencia, tokens de diseño, estilo visual objetivo y stack de frontend decidido para el POS
 type: project
 ---
 
@@ -24,6 +24,38 @@ El usuario tiene 3 UI kits como inspiración visual:
 
 ---
 
+## Estilo visual objetivo del POS
+
+**Mood:** B2B SaaS profesional, oscuro/neutro, denso en información pero sin sentirse saturado.
+
+### Pantalla POS (terminal de venta)
+- Fondo oscuro (#0f1117 o similar) — reduce fatiga ocular en turnos largos
+- Grid de productos como tarjetas con imagen, nombre y precio grande
+- Panel derecho: ticket actual con scroll, totales prominentes
+- Botones de pago grandes (touch-friendly, mínimo 48px de alto)
+- Números en **Geist Mono** — precio, cambio, totales
+- Badge de estado del turno (ABIERTO / CERRADO) en la barra superior
+- Indicador offline visible cuando no hay conexión
+
+### Dashboard / reportes (vista del dueño)
+- KPIs en cards grandes: ventas del día, ticket promedio, productos más vendidos
+- Tablas con zebra striping sutil
+- Gráficas simples (línea de ventas por día, barras por categoría)
+- Acento lime/verde (#d7f26b) para highlights positivos
+- Rojo suave para alertas (stock bajo, sesión sin cerrar)
+
+### Gestión de catálogo / inventario
+- Vista de lista densa con filtros laterales
+- Búsqueda prominente siempre visible
+- Formularios en panel lateral (drawer) — no navegar a otra página
+
+### Kitchen Display System (restaurante)
+- Fondo negro, texto blanco grande
+- Cards de comandas con timer (cambia a rojo >15 min)
+- Vista cuadrícula 3-4 columnas en pantallas grandes
+
+---
+
 ## Decisión de diseño (tomada)
 
 **NO usar Tailwind por defecto** — usarlo como motor de utilidades sobre un design system propio:
@@ -35,9 +67,7 @@ Tailwind v4 (@theme static que borra la paleta default)
               en vez de bg-gray-50, text-gray-600, rounded-xl
 ```
 
-**Por qué:** El Return Desk ya demuestra que esto funciona. Los tokens semánticos hacen el código más legible, el design system más mantenible, y el resultado visual más consistente y profesional.
-
-**How to apply:** Cuando llegue el PASO 7 (frontend), usar Return Desk como referencia de arquitectura del design system. Adaptar tokens y componentes, no copiar. Mantener el mismo patrón de tokens.css + components/.
+**How to apply:** Cuando llegue el PASO 7 (frontend), usar Return Desk como referencia de arquitectura. Adaptar tokens y componentes, no copiar.
 
 ---
 
@@ -48,3 +78,4 @@ Tailwind v4 (@theme static que borra la paleta default)
 - Design tokens propios en `tokens.css` (inspirados en Return Desk)
 - Inter Variable + Geist Mono (mismas fuentes que Return Desk)
 - PWA con Service Worker para offline en el POS
+- React Query para server state + Zustand para UI state

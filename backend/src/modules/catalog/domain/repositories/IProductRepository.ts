@@ -1,19 +1,33 @@
 // CONTRATO — Catalog Module
-// Implementar en: src/modules/catalog/infrastructure/repositories/ProductRepository.ts
 
 export interface ProductSnapshot {
-  id:          string
-  tenantId:    string
-  name:        string
-  sku:         string | null
-  barcode:     string | null
-  price:       number          // decimal
-  cost:        number          // decimal
-  taxRate:     number          // 0.16
-  taxIncluded: boolean
-  unit:        string
+  id:             string
+  tenantId:       string
+  categoryId:     string | null
+  sku:            string | null
+  barcode:        string | null
+  name:           string
+  description:    string | null
+  unit:           string
+  price:          number
+  cost:           number
+  taxRate:        number
+  taxIncluded:    boolean
   trackInventory: boolean
-  isActive:    boolean
+  minStock:       number | null
+  imageUrl:       string | null
+  isActive:       boolean
+  createdAt:      Date
+  updatedAt:      Date
+}
+
+export interface CategorySnapshot {
+  id:        string
+  tenantId:  string
+  parentId:  string | null
+  name:      string
+  sortOrder: number
+  isActive:  boolean
 }
 
 export interface IProductRepository {
@@ -23,4 +37,10 @@ export interface IProductRepository {
   search(query: string, tenantId: string, limit?: number): Promise<ProductSnapshot[]>
   save(product: ProductSnapshot): Promise<void>
   softDelete(id: string, tenantId: string): Promise<void>
+}
+
+export interface ICategoryRepository {
+  findAll(tenantId: string): Promise<CategorySnapshot[]>
+  findById(id: string, tenantId: string): Promise<CategorySnapshot | null>
+  save(category: CategorySnapshot): Promise<void>
 }

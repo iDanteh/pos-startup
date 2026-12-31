@@ -1,3 +1,5 @@
+import 'dotenv/config'   // carga .env → process.env antes de cualquier validación
+                         // en producción: .env no existe → no-op; las vars vienen de Docker/OS
 import { z } from 'zod'
 
 // Zod valida las variables de entorno al arrancar.

@@ -1,27 +1,27 @@
 // DTOs de entrada y salida para el módulo Catalog
 
-// ── Entrada ──────────────────────────────────────────────────
+// ── Productos — Entrada ───────────────────────────────────────
 export interface CreateProductDto {
-  categoryId?:    string
-  sku?:           string
-  barcode?:       string
-  name:           string
-  description?:   string
-  unit:           'PIECE' | 'KG' | 'GRAM' | 'LITER' | 'ML' | 'BOX' | 'PACK'
-  price:          number
-  cost:           number
-  taxRate?:       number    // default: 0.16
-  taxIncluded?:   boolean   // default: true
-  trackInventory?: boolean  // default: true
-  minStock?:      number
-  imageUrl?:      string
+  categoryId?:     string
+  sku?:            string
+  barcode?:        string
+  name:            string
+  description?:    string
+  unit:            'PIECE' | 'KG' | 'GRAM' | 'LITER' | 'ML' | 'BOX' | 'PACK'
+  price:           number
+  cost:            number
+  taxRate?:        number    // default: 0.16
+  taxIncluded?:    boolean   // default: true
+  trackInventory?: boolean   // default: true
+  minStock?:       number
+  imageUrl?:       string
 }
 
 export interface UpdateProductDto extends Partial<CreateProductDto> {
   isActive?: boolean
 }
 
-// ── Salida ───────────────────────────────────────────────────
+// ── Productos — Salida ────────────────────────────────────────
 export interface ProductResponseDto {
   id:             string
   categoryId:     string | null
@@ -40,4 +40,19 @@ export interface ProductResponseDto {
   imageUrl:       string | null
   isActive:       boolean
   createdAt:      string
+}
+
+// ── Categorías — Entrada ──────────────────────────────────────
+export interface CreateCategoryDto {
+  name:       string
+  parentId?:  string
+  sortOrder?: number
+}
+
+// ── Categorías — Salida ───────────────────────────────────────
+export interface CategoryResponseDto {
+  id:        string
+  parentId:  string | null
+  name:      string
+  sortOrder: number
 }

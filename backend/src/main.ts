@@ -4,11 +4,17 @@ import fastifyJwt                   from '@fastify/jwt'
 import fastifyCors                  from '@fastify/cors'
 import { ZodError                 } from 'zod'
 import { env                      } from './config/env'
+import { runMigrations            } from './shared/infrastructure/database/migrate'
 import { authRoutes               } from './modules/auth/http/auth.routes'
-// import { catalogRoutes }   from './modules/catalog/http/catalog.routes'   // próximamente
+import { catalogRoutes           } from './modules/catalog/http/catalog.routes'
 // import { salesRoutes }     from './modules/sales/http/sales.routes'       // próximamente
 
 async function bootstrap() {
+  // ── Migraciones ───────────────────────────────────────────
+  // Se ejecutan antes de levantar el servidor. Son idempotentes:
+  // CREATE TABLE/INDEX IF NOT EXISTS → nunca destruyen datos existentes.
+  await runMigrations()
+
   const app: FastifyInstance = Fastify({
     logger: {
       level:     env.NODE_ENV === 'production' ? 'warn' : 'info',
@@ -58,9 +64,9 @@ async function bootstrap() {
   }))
 
   // ── Módulos ───────────────────────────────────────────────
-  await app.register(authRoutes, { prefix: '/api/v1' })
-  // await app.register(catalogRoutes, { prefix: '/api/v1' })
-  // await app.register(salesRoutes,   { prefix: '/api/v1' })
+  await app.register(authRoutes,   { prefix: '/api/v1' })
+  await app.register(catalogRoutes, { prefix: '/api/v1' })
+  // await app.register(salesRoutes, { prefix: '/api/v1' })   // próximamente
 
   // ── Arrancar ──────────────────────────────────────────────
   await app.listen({ port: env.PORT, host: '0.0.0.0' })
