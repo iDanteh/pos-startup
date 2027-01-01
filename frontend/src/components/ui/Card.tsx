@@ -22,9 +22,9 @@ export function Card({ children, className, padding = 'md', onClick }: CardProps
       onClick={onClick}
       onKeyDown={onClick ? (e) => e.key === 'Enter' && onClick() : undefined}
       className={cn(
-        'rounded-20 bg-card shadow-subtle border border-line',
+        'rounded-lg bg-card shadow-card border border-line',
         paddings[padding],
-        onClick && 'cursor-pointer hover:border-neutral-200 hover:shadow-raised-8 transition-all',
+        onClick && 'cursor-pointer hover:shadow-raised transition-shadow',
         className,
       )}
     >

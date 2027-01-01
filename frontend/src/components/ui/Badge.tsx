@@ -8,7 +8,7 @@ const variants: Record<Variant, string> = {
   warning: 'bg-warning-tint text-warning-text',
   danger:  'bg-danger-tint  text-danger-text',
   info:    'bg-info-tint    text-info-text',
-  accent:  'bg-lime-100     text-lime-700',
+  accent:  'bg-brand-100   text-brand-700',
 }
 
 interface BadgeProps {
@@ -20,7 +20,7 @@ interface BadgeProps {
 export function Badge({ variant = 'default', children, className }: BadgeProps) {
   return (
     <span className={cn(
-      'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-small-12 font-medium',
+      'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-micro-12 font-medium',
       variants[variant],
       className,
     )}>

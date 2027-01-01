@@ -6,11 +6,13 @@
 @import './tokens.css';
 
 @layer base {
-  html { color-scheme: light; }
-
-  body {
-    @apply bg-shell font-sans text-body-14 text-fg antialiased;
-    font-feature-settings: 'cv11', 'ss01';
+  html {
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color: var(--color-fg);
+    background-color: var(--color-shell);
   }
 
   :focus-visible {
@@ -18,26 +20,30 @@
     box-shadow: var(--shadow-focus);
   }
 
-  /* Scrollbar sutil */
-  * { scrollbar-width: thin; scrollbar-color: var(--color-neutral-200) transparent; }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-neutral-200) transparent;
+  }
 }
 
-/* ── Tema oscuro para la pantalla POS ──────────────────────────────────────
- * Aplica .pos-dark al <div id="root"> cuando la ruta es /pos.
- * Todos los elementos hijos heredan estos overrides.
- */
+/* POS dark theme — applied via .pos-dark class on root element */
 .pos-dark {
   color-scheme: dark;
   background-color: var(--color-pos-bg);
   color: var(--color-pos-fg);
 }
 
-/* Utilidad para números tabulares (precios, contadores) */
+.pos-dark *:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-dark);
+}
+
+/* Utility: tabular numbers for prices and counters */
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* Utilidad para truncar texto */
+/* Utility: 2-line text clamp */
 @utility truncate-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;

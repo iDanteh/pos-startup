@@ -62,7 +62,7 @@ export function InventoryPage() {
     <div className="p-6 space-y-5">
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-heading-28 font-semibold text-fg">Inventario</h1>
+          <h1 className="text-heading-24 font-semibold text-fg">Inventario</h1>
           <p className="text-body-14 text-fg-secondary">
             {defaultWh?.name ?? '…'} · {data?.total ?? '…'} productos
           </p>
@@ -79,7 +79,7 @@ export function InventoryPage() {
       </div>
 
       <Card padding="none">
-        <div className="grid grid-cols-[2fr_1fr_1fr_1fr_100px] gap-4 border-b border-line px-5 py-3 text-small-12 font-medium text-fg-tertiary uppercase tracking-wide">
+        <div className="grid grid-cols-[2fr_1fr_1fr_1fr_100px] gap-4 border-b border-line px-5 h-10 items-center bg-subtle text-micro-12 font-semibold text-fg-tertiary uppercase tracking-wide">
           <span>Producto</span>
           <span>Almacén</span>
           <span>Stock</span>
@@ -97,10 +97,10 @@ export function InventoryPage() {
               </div>
             )
             : stock.map(item => (
-              <div key={`${item.productId}-${item.warehouseId}`} className="grid grid-cols-[2fr_1fr_1fr_1fr_100px] gap-4 items-center border-b border-line px-5 py-3.5 last:border-0 hover:bg-subtle transition-colors">
+              <div key={`${item.productId}-${item.warehouseId}`} className="grid grid-cols-[2fr_1fr_1fr_1fr_100px] gap-4 items-center border-b border-line px-5 h-[52px] last:border-0 hover:bg-subtle transition-colors">
                 <div className="min-w-0">
                   <p className="truncate text-body-14 font-medium text-fg">{item.productName}</p>
-                  <p className="text-small-12 text-fg-tertiary">{item.sku ?? item.barcode ?? '—'}</p>
+                  <p className="text-micro-12 text-fg-tertiary">{item.sku ?? item.barcode ?? '—'}</p>
                 </div>
                 <p className="text-small-13 text-fg-secondary">{item.warehouseName}</p>
                 <div className="flex items-center gap-2">
@@ -111,10 +111,10 @@ export function InventoryPage() {
                     <AlertTriangle className="size-3.5 text-warning-solid" />
                   )}
                   {item.minStock != null && (
-                    <span className="text-small-12 text-fg-tertiary">/ mín {item.minStock}</span>
+                    <span className="text-micro-12 text-fg-tertiary">/ mín {item.minStock}</span>
                   )}
                 </div>
-                <p className="text-small-12 text-fg-tertiary">
+                <p className="text-micro-12 text-fg-tertiary">
                   {item.updatedAt ? formatDateTime(item.updatedAt) : '—'}
                 </p>
                 <Button variant="secondary" size="sm" onClick={() => openAdjust(item)}>
@@ -128,8 +128,8 @@ export function InventoryPage() {
       {/* Drawer de ajuste (inline simple) */}
       {adjustTarget && (
         <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/40 p-4 sm:items-center">
-          <div className="w-full max-w-sm rounded-24 bg-card border border-line shadow-modal p-6 space-y-4">
-            <h2 className="text-heading-24 font-semibold text-fg">Ajustar stock</h2>
+          <div className="w-full max-w-sm rounded-2xl bg-card border border-line shadow-modal p-6 space-y-4">
+            <h2 className="text-heading-20 font-semibold text-fg">Ajustar stock</h2>
             <p className="text-body-14 text-fg-secondary">{adjustTarget.name}</p>
             <p className="text-small-13 text-fg-tertiary">Stock actual: <span className="font-mono font-semibold text-fg">{adjustTarget.current}</span></p>
 
@@ -154,7 +154,7 @@ export function InventoryPage() {
             </Field>
 
             {adjError && (
-              <p className="text-small-12 text-danger-text">{adjError}</p>
+              <p className="text-micro-12 text-danger-text">{adjError}</p>
             )}
 
             <div className="flex gap-3 pt-2">

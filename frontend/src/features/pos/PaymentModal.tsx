@@ -1,24 +1,24 @@
 import { useState } from 'react'
-import { X, Banknote, CreditCard, Smartphone } from 'lucide-react'
+import { X, Banknote, CreditCard, ArrowLeftRight } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
-import { Input }  from '@/components/ui/Input'
-import { Field }  from '@/components/ui/Field'
 import { cn }     from '@/lib/cn'
 import { formatMXN } from '@/lib/format'
 
 type Method = 'CASH' | 'CARD_CREDIT' | 'CARD_DEBIT' | 'TRANSFER'
 
 const methods: { id: Method; label: string; icon: React.ReactNode }[] = [
-  { id: 'CASH',        label: 'Efectivo',     icon: <Banknote   className="size-5" /> },
-  { id: 'CARD_DEBIT',  label: 'Débito',       icon: <CreditCard className="size-5" /> },
-  { id: 'CARD_CREDIT', label: 'Crédito',      icon: <CreditCard className="size-5" /> },
-  { id: 'TRANSFER',    label: 'Transferencia', icon: <Smartphone className="size-5" /> },
+  { id: 'CASH',        label: 'Efectivo',      icon: <Banknote       className="size-5" /> },
+  { id: 'CARD_DEBIT',  label: 'Débito',        icon: <CreditCard     className="size-5" /> },
+  { id: 'CARD_CREDIT', label: 'Crédito',       icon: <CreditCard     className="size-5" /> },
+  { id: 'TRANSFER',    label: 'Transferencia', icon: <ArrowLeftRight className="size-5" /> },
 ]
 
+const DENOMINATIONS = [50, 100, 200, 500]
+
 interface PaymentModalProps {
-  total:    number
-  onPay:    (method: Method, amount: number, cashTendered?: number) => Promise<void>
-  onClose:  () => void
+  total:   number
+  onPay:   (method: Method, amount: number, cashTendered?: number) => Promise<void>
+  onClose: () => void
 }
 
 export function PaymentModal({ total, onPay, onClose }: PaymentModalProps) {
@@ -44,33 +44,39 @@ export function PaymentModal({ total, onPay, onClose }: PaymentModalProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="w-full max-w-sm rounded-24 bg-pos-surface border border-pos-border shadow-modal p-6 space-y-5">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+      <div className="w-full max-w-[540px] rounded-2xl bg-pos-surface border border-pos-border shadow-pos-modal space-y-5 overflow-hidden p-6">
 
+        {/* Header */}
         <div className="flex items-center justify-between">
-          <h2 className="text-heading-24 font-semibold text-pos-fg">Cobrar</h2>
-          <button onClick={onClose} className="rounded-full p-2 text-pos-fg-2 hover:bg-pos-surface-2 transition-colors">
-            <X className="size-5" />
+          <h2 className="text-heading-20 font-semibold text-pos-fg tracking-tight">Cobrar</h2>
+          <button
+            onClick={onClose}
+            className="flex size-8 items-center justify-center rounded-full text-pos-fg-2 hover:bg-pos-surface-2 transition-colors"
+          >
+            <X className="size-4" />
           </button>
         </div>
 
-        {/* Total */}
-        <div className="rounded-16 bg-pos-surface-2 p-4 text-center">
-          <p className="text-small-13 text-pos-fg-2">Total a cobrar</p>
-          <p className="font-mono text-numbers-44 font-semibold text-pos-accent tabular">{formatMXN(total)}</p>
+        {/* Total a cobrar */}
+        <div className="rounded-lg bg-pos-surface-2 p-4 text-center border border-pos-border">
+          <p className="text-micro-12 text-pos-fg-2 uppercase tracking-wide">Total a cobrar</p>
+          <p className="font-mono text-display-44 font-semibold text-pos-accent tabular leading-tight mt-1">
+            {formatMXN(total)}
+          </p>
         </div>
 
-        {/* Método */}
+        {/* Selector de método */}
         <div className="grid grid-cols-2 gap-2">
           {methods.map(m => (
             <button
               key={m.id}
               onClick={() => setMethod(m.id)}
               className={cn(
-                'flex items-center gap-2 rounded-16 border p-3 text-small-13 font-medium transition-all',
+                'flex items-center gap-2.5 rounded-lg border p-3.5 text-small-13 font-medium transition-all',
                 method === m.id
-                  ? 'border-pos-accent bg-lime-900/30 text-pos-accent'
-                  : 'border-pos-border text-pos-fg-2 hover:border-pos-fg-2 hover:text-pos-fg',
+                  ? 'bg-pos-accent-dim text-pos-accent border-pos-accent/40'
+                  : 'border-pos-border text-pos-fg-2 hover:border-pos-fg-2/60 hover:bg-pos-surface-2 hover:text-pos-fg',
               )}
             >
               {m.icon}
@@ -79,41 +85,70 @@ export function PaymentModal({ total, onPay, onClose }: PaymentModalProps) {
           ))}
         </div>
 
-        {/* Efectivo recibido */}
+        {/* Efectivo recibido + cambio */}
         {method === 'CASH' && (
-          <Field label="Efectivo recibido">
-            <Input
-              type="number"
-              placeholder={formatMXN(total)}
-              value={cashTendered}
-              onChange={e => setCashTendered(e.target.value)}
-              className="bg-pos-surface-2 border-pos-border text-pos-fg placeholder:text-pos-fg-2"
-              autoFocus
-            />
-            {tendered >= total && (
-              <div className="mt-2 flex justify-between rounded-12 bg-success-tint/20 px-3 py-2">
-                <span className="text-small-13 text-pos-fg-2">Cambio</span>
-                <span className="font-mono text-body-15 font-semibold text-success-solid tabular">{formatMXN(change)}</span>
-              </div>
-            )}
-          </Field>
+          <div className="space-y-3">
+            <div>
+              <label className="mb-1.5 block text-small-13 text-pos-fg-2">
+                Efectivo recibido
+              </label>
+              <input
+                type="number"
+                placeholder={String(Math.ceil(total))}
+                value={cashTendered}
+                onChange={e => setCashTendered(e.target.value)}
+                autoFocus
+                className="h-12 w-full rounded-md border border-pos-border bg-pos-surface-2 px-3.5 text-body-14 text-pos-fg placeholder:text-pos-fg-2 outline-none focus:border-pos-accent transition-colors"
+              />
+            </div>
+
+            {/* Denominaciones rápidas */}
+            <div className="flex gap-2">
+              {DENOMINATIONS.map(d => (
+                <button
+                  key={d}
+                  onClick={() => setCashTendered(String(d))}
+                  className="flex-1 rounded-sm border border-pos-border bg-pos-surface-2 py-2 text-small-13 font-medium text-pos-fg-2 hover:border-pos-accent/40 hover:text-pos-fg transition-colors"
+                >
+                  ${d}
+                </button>
+              ))}
+            </div>
+
+            {/* Cambio — siempre visible */}
+            <div className={cn(
+              'flex items-center justify-between rounded-md px-4 py-3.5 transition-colors',
+              tendered >= total && tendered > 0
+                ? 'bg-success-solid/10 border border-success-border/30'
+                : 'bg-pos-surface-2',
+            )}>
+              <span className="text-small-13 text-pos-fg-2">Cambio</span>
+              <span className={cn(
+                'font-mono text-heading-24 font-bold tabular',
+                tendered >= total && tendered > 0 ? 'text-success-solid' : 'text-pos-fg-2',
+              )}>
+                {formatMXN(change)}
+              </span>
+            </div>
+          </div>
         )}
 
         {error && (
-          <p className="rounded-12 bg-danger-tint/20 px-3 py-2 text-small-13 text-danger-text border border-danger-border/30">
-            {error}
-          </p>
+          <div className="rounded-md bg-danger-tint/20 px-3.5 py-3 border border-danger-border/30">
+            <p className="text-small-13 text-danger-text">{error}</p>
+          </div>
         )}
 
+        {/* CTA */}
         <Button
           onClick={handlePay}
           loading={loading}
           disabled={!canPay}
-          variant="accent"
+          variant="primary"
           size="xl"
           fullWidth
         >
-          Confirmar pago
+          {loading ? 'Procesando…' : 'Confirmar pago'}
         </Button>
       </div>
     </div>

@@ -17,8 +17,8 @@ export function Field({ label, error, hint, required, children, className }: Fie
         {required && <span className="ml-1 text-danger-solid">*</span>}
       </label>
       {children}
-      {error && <p className="text-small-12 text-danger-text">{error}</p>}
-      {hint && !error && <p className="text-small-12 text-fg-tertiary">{hint}</p>}
+      {error && <p className="text-micro-12 text-danger-text">{error}</p>}
+      {hint && !error && <p className="text-micro-12 text-fg-tertiary">{hint}</p>}
     </div>
   )
 }

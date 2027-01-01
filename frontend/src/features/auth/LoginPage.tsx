@@ -38,67 +38,90 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-shell px-4">
-      <div className="w-full max-w-sm">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 bg-shell">
+      {/* Fondo degradado sutil */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(ellipse 80% 60% at 50% -10%, rgba(0,92,230,0.10) 0%, transparent 65%)',
+        }}
+      />
 
-        {/* Logo */}
-        <div className="mb-8 flex flex-col items-center gap-3">
-          <div className="flex size-12 items-center justify-center rounded-20 bg-neutral-900">
-            <Store className="size-6 text-accent" />
+      {/* Decoración — círculo difuso en la esquina */}
+      <div
+        className="pointer-events-none absolute -right-32 -top-32 size-[480px] rounded-full opacity-20"
+        style={{
+          background: 'radial-gradient(circle, rgba(59,149,255,0.4) 0%, transparent 70%)',
+        }}
+      />
+
+      <div className="relative w-full max-w-[400px]">
+
+        {/* Logo + bienvenida */}
+        <div className="mb-8 flex flex-col items-center gap-4">
+          <div
+            className="flex size-14 items-center justify-center rounded-xl shadow-raised"
+            style={{ background: 'linear-gradient(135deg, var(--color-brand-500) 0%, var(--color-brand-600) 100%)' }}
+          >
+            <Store className="size-7 text-white" />
           </div>
           <div className="text-center">
-            <h1 className="text-heading-24 font-semibold text-fg">Bienvenido</h1>
-            <p className="text-body-14 text-fg-secondary">Ingresa a tu sistema POS</p>
+            <h1 className="text-heading-24 font-semibold text-fg tracking-tight">Bienvenido</h1>
+            <p className="mt-1 text-body-14 text-fg-secondary">Ingresa a tu sistema POS</p>
           </div>
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="rounded-20 bg-card p-6 shadow-raised-8 border border-line space-y-4">
-          <Field label="Negocio (slug)" required>
-            <Input
-              type="text"
-              placeholder="mi-tienda"
-              value={slug}
-              onChange={e => setSlug(e.target.value)}
-              autoComplete="organization"
-              required
-            />
-          </Field>
+        {/* Card del formulario */}
+        <div className="max-w-[400px] w-full bg-card rounded-2xl p-8 shadow-modal border border-line space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <Field label="Negocio (slug)" required>
+              <Input
+                type="text"
+                placeholder="mi-tienda"
+                value={slug}
+                onChange={e => setSlug(e.target.value)}
+                autoComplete="organization"
+                required
+              />
+            </Field>
 
-          <Field label="Correo electrónico" required>
-            <Input
-              type="email"
-              placeholder="cajero@negocio.com"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              autoComplete="email"
-              required
-            />
-          </Field>
+            <Field label="Correo electrónico" required>
+              <Input
+                type="email"
+                placeholder="cajero@negocio.com"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                autoComplete="email"
+                required
+              />
+            </Field>
 
-          <Field label="Contraseña" required>
-            <Input
-              type="password"
-              placeholder="••••••••"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              autoComplete="current-password"
-              required
-            />
-          </Field>
+            <Field label="Contraseña" required>
+              <Input
+                type="password"
+                placeholder="••••••••"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                autoComplete="current-password"
+                required
+              />
+            </Field>
 
-          {error && (
-            <p className="rounded-12 bg-danger-tint px-3 py-2 text-small-13 text-danger-text border border-danger-border">
-              {error}
-            </p>
-          )}
+            {error && (
+              <div className="flex items-start gap-2.5 rounded-md bg-danger-tint px-3.5 py-3 border border-danger-border">
+                <span className="mt-px shrink-0 text-danger-solid">⚠</span>
+                <p className="text-small-13 text-danger-text">{error}</p>
+              </div>
+            )}
 
-          <Button type="submit" fullWidth loading={loading} size="lg" className="mt-2">
-            Iniciar sesión
-          </Button>
-        </form>
+            <Button type="submit" fullWidth loading={loading} size="lg" className="h-12 mt-1">
+              Iniciar sesión
+            </Button>
+          </form>
+        </div>
 
-        <p className="mt-4 text-center text-small-12 text-fg-tertiary">
+        <p className="mt-5 text-center text-micro-12 text-fg-tertiary">
           Sistema POS • v0.1.0
         </p>
       </div>

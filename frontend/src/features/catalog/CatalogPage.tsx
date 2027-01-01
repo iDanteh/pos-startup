@@ -35,7 +35,7 @@ export function CatalogPage() {
   return (
     <div className="p-6 space-y-5">
       <div>
-        <h1 className="text-heading-28 font-semibold text-fg">Catálogo</h1>
+        <h1 className="text-heading-24 font-semibold text-fg">Catálogo</h1>
         <p className="text-body-14 text-fg-secondary">
           {data?.total ?? '…'} productos
         </p>
@@ -49,7 +49,7 @@ export function CatalogPage() {
           placeholder="Buscar por nombre, SKU o código de barras…"
           value={search}
           onChange={e => { setSearch(e.target.value); setPage(1) }}
-          className="h-11 w-full rounded-12 border border-line bg-card pl-10 pr-4 text-body-14 text-fg placeholder:text-fg-tertiary focus:border-info-solid focus:shadow-focus-soft outline-none transition-colors"
+          className="h-10 w-full rounded-sm border border-neutral-300 bg-subtle pl-10 pr-4 text-body-14 text-fg placeholder:text-fg-tertiary hover:border-neutral-400 focus:bg-card focus:border-focus focus:shadow-focus-soft outline-none transition-colors"
         />
       </div>
 
@@ -61,7 +61,7 @@ export function CatalogPage() {
             onClick={() => { setActiveCat(cat.id); setPage(1) }}
             className={`rounded-full border px-3 py-1 text-small-13 font-medium transition-colors ${
               activeCat === cat.id
-                ? 'border-neutral-900 bg-neutral-900 text-white'
+                ? 'border-brand-600 bg-brand-600 text-white'
                 : 'border-line bg-card text-fg-secondary hover:border-neutral-300 hover:text-fg'
             }`}
           >
@@ -73,7 +73,7 @@ export function CatalogPage() {
       {/* Tabla */}
       <Card padding="none">
         {/* Header */}
-        <div className="grid grid-cols-[2fr_1fr_1fr_1fr_80px] gap-4 border-b border-line px-5 py-3 text-small-12 font-medium text-fg-tertiary uppercase tracking-wide">
+        <div className="grid grid-cols-[2fr_1fr_1fr_1fr_80px] gap-4 border-b border-line px-5 h-10 items-center bg-subtle text-micro-12 font-semibold text-fg-tertiary uppercase tracking-wide">
           <span>Producto</span>
           <span>Precio</span>
           <span>Costo</span>
@@ -91,10 +91,10 @@ export function CatalogPage() {
               </div>
             )
             : products.map(p => (
-              <div key={p.id} className="grid grid-cols-[2fr_1fr_1fr_1fr_80px] gap-4 items-center border-b border-line px-5 py-3.5 last:border-0 hover:bg-subtle transition-colors">
+              <div key={p.id} className="grid grid-cols-[2fr_1fr_1fr_1fr_80px] gap-4 items-center border-b border-line px-5 h-[52px] last:border-0 hover:bg-subtle transition-colors">
                 <div className="min-w-0">
                   <p className="truncate text-body-14 font-medium text-fg">{p.name}</p>
-                  <p className="text-small-12 text-fg-tertiary">{p.barcode ?? p.sku ?? '—'}</p>
+                  <p className="text-micro-12 text-fg-tertiary">{p.barcode ?? p.sku ?? '—'}</p>
                 </div>
                 <p className="font-mono text-body-14 text-fg tabular">{formatMXN(p.price)}</p>
                 <p className="font-mono text-body-14 text-fg-secondary tabular">{formatMXN(p.cost)}</p>
@@ -119,14 +119,14 @@ export function CatalogPage() {
             <button
               disabled={page <= 1}
               onClick={() => setPage(p => p - 1)}
-              className="rounded-12 border border-line bg-card px-4 py-2 text-small-13 font-medium text-fg-secondary hover:bg-subtle disabled:opacity-40 transition-colors"
+              className="rounded-md border border-line bg-card px-4 py-2 text-small-13 font-medium text-fg-secondary hover:bg-subtle disabled:opacity-40 transition-colors"
             >
               Anterior
             </button>
             <button
               disabled={page >= totalPages}
               onClick={() => setPage(p => p + 1)}
-              className="rounded-12 border border-line bg-card px-4 py-2 text-small-13 font-medium text-fg-secondary hover:bg-subtle disabled:opacity-40 transition-colors"
+              className="rounded-md border border-line bg-card px-4 py-2 text-small-13 font-medium text-fg-secondary hover:bg-subtle disabled:opacity-40 transition-colors"
             >
               Siguiente
             </button>

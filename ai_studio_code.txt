@@ -1,0 +1,19 @@
+## Design System Rules ("POS Startup" — Apple HIG Inspired)
+
+- **Fuente única de verdad**: Todos los colores, radios, sombras y tipografías deben provenir EXCLUSIVAMENTE de `tokens.css` (`@theme static`).
+- **PROHIBIDO en `.tsx`/`.jsx`**:
+  - Colores hex hardcodeados (`#...`, `rgb(...)`) o clases `indigo-*`.
+  - Radios antiguos (`rounded-6`, `rounded-8`, `rounded-10`, `rounded-12`, `rounded-16`, `rounded-20`, `rounded-24`). Usar SOLO: `rounded-xs` (6px), `rounded-sm` (8px), `rounded-md` (12px), `rounded-lg` (16px), `rounded-xl` (20px), `rounded-2xl` (24px), `rounded-full`.
+  - Sombras antiguas (`shadow-subtle`, `shadow-raised-8`, `shadow-raised-24`, `shadow-dropdown`). Usar SOLO: `shadow-card`, `shadow-raised`, `shadow-popover`, `shadow-modal`, `shadow-pos-card`, `shadow-pos-modal`, `shadow-focus`, `shadow-focus-dark`.
+  - Tipografías antiguas (`text-display-56`, `text-heading-36`, `text-heading-28`, `text-body-18`, `text-body-15`, `text-small-12`, `text-numbers-44`). Usar SOLO la escala: `text-display-44`, `text-heading-32`, `text-heading-24`, `text-heading-20`, `text-body-16`, `text-body-14`, `text-small-13`, `text-micro-12`.
+  - Texto menor a `12px` (`text-[10px]`, `text-[11px]`, `text-xs` si es menor a `0.75rem`).
+- **Reglas cromáticas estrictas**:
+  - Marca e interacción primaria: `action` / `brand-600` (`#005ce6` light) y `pos-accent` / `pos-accent-solid` (`.pos-dark`).
+  - `success-solid` (`#15803d`) se reserva ESTRICTAMENTE para cobrar, pagos confirmados y stock óptimo.
+  - `warning-solid` (`#d97706`) NUNCA lleva texto blanco; usar `bg-warning-tint text-warning-text border-warning-border` o texto `text-fg` (`#1d1d1f`).
+- **Tipografía numérica**:
+  - Tablas, KPIs y precios en cards: `font-sans tabular-nums`.
+  - SKUs, códigos de barras, folios, teclado numérico y total en modal de cobro: `font-mono tabular-nums`.
+- **Ergonomía táctil y concentricidad**:
+  - Todo elemento interactivo en `/pos` y formularios principales debe tener mínimo `min-h-[44px]` (`44px`).
+  - Respetar radios concéntricos: Card `rounded-lg` + `p-2` -> hijos `rounded-sm`; Modal `rounded-2xl` + `p-3` -> hijos `rounded-md`.

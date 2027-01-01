@@ -7,3 +7,6 @@ dist/
 # TypeScript compiled output (Vite maneja la transpilación, tsc solo type-check)
 src/**/*.js
 src/**/*.js.map
+
+# Design review — generados automáticamente
+design-reviews/

@@ -9,13 +9,11 @@ export function Input({ error, className, ...props }: InputProps) {
   return (
     <input
       className={cn(
-        'h-11 w-full rounded-12 border bg-card px-3.5 text-body-15 text-fg',
-        'placeholder:text-fg-tertiary',
-        'transition-colors',
+        'h-12 w-full rounded-md border bg-subtle px-4 text-body-14 text-fg',
+        'placeholder:text-fg-tertiary transition-colors outline-none',
         error
           ? 'border-danger-solid focus:shadow-focus-error'
-          : 'border-line hover:border-neutral-300 focus:border-info-solid focus:shadow-focus-soft',
-        'outline-none',
+          : 'border-neutral-300 hover:border-neutral-400 focus:bg-card focus:border-focus focus:shadow-focus-soft',
         className,
       )}
       {...props}
