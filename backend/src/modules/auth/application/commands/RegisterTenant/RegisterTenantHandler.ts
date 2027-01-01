@@ -18,6 +18,7 @@ const OWNER_PERMISSIONS = [
   'reports:view', 'reports:export',
   'accounting:view', 'accounting:write',
   'users:manage', 'config:manage',
+  'restaurant:read', 'restaurant:create', 'restaurant:kitchen',
 ]
 
 export class RegisterTenantHandler {

@@ -9,6 +9,7 @@ import { authRoutes               } from './modules/auth/http/auth.routes'
 import { catalogRoutes           } from './modules/catalog/http/catalog.routes'
 import { inventoryRoutes         } from './modules/inventory/http/inventory.routes'
 import { salesRoutes             } from './modules/sales/http/sales.routes'
+import { restaurantRoutes       } from './modules/restaurant/http/restaurant.routes'
 
 async function bootstrap() {
   // ── Migraciones ───────────────────────────────────────────
@@ -68,7 +69,8 @@ async function bootstrap() {
   await app.register(authRoutes,      { prefix: '/api/v1' })
   await app.register(catalogRoutes,   { prefix: '/api/v1' })
   await app.register(inventoryRoutes, { prefix: '/api/v1' })
-  await app.register(salesRoutes,     { prefix: '/api/v1' })
+  await app.register(salesRoutes,       { prefix: '/api/v1' })
+  await app.register(restaurantRoutes,  { prefix: '/api/v1' })
 
   // ── Arrancar ──────────────────────────────────────────────
   await app.listen({ port: env.PORT, host: '0.0.0.0' })

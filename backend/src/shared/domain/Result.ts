@@ -45,6 +45,15 @@ export type ErrorCode =
   // Inventory
   | 'INSUFFICIENT_STOCK'
   | 'STOCK_ENTRY_NOT_FOUND'
+  // Restaurant
+  | 'MODULE_NOT_ENABLED'
+  | 'ZONE_NOT_FOUND'
+  | 'TABLE_NOT_FOUND'
+  | 'TABLE_NOT_AVAILABLE'
+  | 'TABLE_OCCUPIED'
+  | 'ORDER_NOT_FOUND'
+  | 'ORDER_ALREADY_CLOSED'
+  | 'COMANDA_NOT_FOUND'
   // Generic
   | 'VALIDATION_ERROR'
   | 'NOT_FOUND'
