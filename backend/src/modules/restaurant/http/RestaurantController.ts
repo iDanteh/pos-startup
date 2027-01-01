@@ -175,6 +175,62 @@ export class RestaurantController {
     await new Promise<void>(resolve => raw.on('close', resolve))
   }
 
+  // ── GET /kds/active ───────────────────────────────────────────────────────
+  // Snapshot poll para la pantalla KDS: devuelve todas las comandas activas
+  // (PENDING o PREPARING) con sus ítems, ordenadas por sent_at ASC para que
+  // la cocina las atienda en orden de llegada.
+  async getActiveKds(req: FastifyRequest, reply: FastifyReply) {
+    const { rows } = await this.pool.query<{
+      comanda_id:   string
+      order_id:     string
+      status:       string
+      sequence:     number
+      sent_at:      string
+      table_number: string | null
+      items:        Array<{
+        productId:   string
+        productName: string
+        quantity:    number
+        modifiers:   unknown
+        notes:       string | null
+        status:      string
+      }>
+    }>(
+      `SELECT c.id AS comanda_id, c.order_id, c.status, c.sequence, c.sent_at,
+              rt.number::text AS table_number,
+              json_agg(json_build_object(
+                'productId',   ci.product_id,
+                'productName', p.name,
+                'quantity',    ci.quantity,
+                'modifiers',   ci.modifiers,
+                'notes',       ci.notes,
+                'status',      ci.status
+              ) ORDER BY ci.created_at) AS items
+       FROM comandas c
+       JOIN orders o ON o.id = c.order_id
+       LEFT JOIN restaurant_tables rt ON rt.id = o.table_id
+       JOIN comanda_items ci ON ci.comanda_id = c.id
+       JOIN products p ON p.id = ci.product_id
+       WHERE c.tenant_id = $1
+         AND c.status IN ('PENDING', 'PREPARING')
+       GROUP BY c.id, c.order_id, c.status, c.sequence, c.sent_at, rt.number
+       ORDER BY c.sent_at ASC`,
+      [req.ctx.tenantId]
+    )
+
+    const items = rows.map(r => ({
+      comandaId:   r.comanda_id,
+      orderId:     r.order_id,
+      tableNumber: r.table_number,
+      sequence:    r.sequence,
+      status:      r.status,
+      items:       r.items,
+      sentAt:      r.sent_at,
+    }))
+
+    return reply.send({ items })
+  }
+
   // ── Utilidad privada ──────────────────────────────────────────────────────
   private async isModuleEnabled(tenantId: string): Promise<boolean> {
     const { rows } = await this.pool.query(

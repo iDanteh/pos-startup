@@ -1,16 +1,19 @@
 import { NavLink } from 'react-router'
 import {
   LayoutDashboard, ShoppingCart, Package, Boxes,
+  UtensilsCrossed, MonitorSmartphone,
   LogOut, Store,
 } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { useAuthStore } from '@/features/auth/authStore'
 
 const nav = [
-  { to: '/pos',       icon: ShoppingCart,   label: 'Venta'      },
-  { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard'  },
-  { to: '/catalog',   icon: Package,         label: 'Catálogo'   },
-  { to: '/inventory', icon: Boxes,           label: 'Inventario' },
+  { to: '/pos',       icon: ShoppingCart,      label: 'Venta'      },
+  { to: '/dashboard', icon: LayoutDashboard,   label: 'Dashboard'  },
+  { to: '/catalog',   icon: Package,           label: 'Catálogo'   },
+  { to: '/inventory', icon: Boxes,             label: 'Inventario' },
+  { to: '/tables',    icon: UtensilsCrossed,   label: 'Mesas'      },
+  { to: '/kds',       icon: MonitorSmartphone, label: 'Cocina'     },
 ]
 
 export function Sidebar() {

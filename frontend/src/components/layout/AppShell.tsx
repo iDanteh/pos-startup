@@ -7,10 +7,10 @@ import { Sidebar } from './Sidebar'
  */
 export function AppShell() {
   const { pathname } = useLocation()
-  const isPos = pathname === '/pos'
+  // Pantallas full-screen sin sidebar
+  const isFullscreen = pathname === '/pos' || pathname === '/kds'
 
-  if (isPos) {
-    // El POS es full-screen, sin sidebar
+  if (isFullscreen) {
     return <Outlet />
   }
 

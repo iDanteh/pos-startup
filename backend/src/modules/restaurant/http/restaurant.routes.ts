@@ -44,6 +44,14 @@ export async function restaurantRoutes(app: FastifyInstance) {
     ctrl.updateComandaStatusHandler.bind(ctrl)
   )
 
+  // ── KDS Snapshot (REST) ───────────────────────────────────────────────────
+  // Debe registrarse ANTES del SSE /kds para que Fastify no lo confunda con
+  // el stream. Devuelve todas las comandas activas en un solo JSON response.
+  app.get('/kds/active',
+    { preHandler: [requirePermission('restaurant:kitchen')] },
+    ctrl.getActiveKds.bind(ctrl)
+  )
+
   // ── KDS Stream (SSE) — sin requirePermission para facilitar pantallas dedicadas
   // En producción proteger con token de query-param o cookie httpOnly
   app.get('/kds',
