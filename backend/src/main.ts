@@ -7,7 +7,8 @@ import { env                      } from './config/env'
 import { runMigrations            } from './shared/infrastructure/database/migrate'
 import { authRoutes               } from './modules/auth/http/auth.routes'
 import { catalogRoutes           } from './modules/catalog/http/catalog.routes'
-// import { salesRoutes }     from './modules/sales/http/sales.routes'       // próximamente
+import { inventoryRoutes         } from './modules/inventory/http/inventory.routes'
+import { salesRoutes             } from './modules/sales/http/sales.routes'
 
 async function bootstrap() {
   // ── Migraciones ───────────────────────────────────────────
@@ -64,9 +65,10 @@ async function bootstrap() {
   }))
 
   // ── Módulos ───────────────────────────────────────────────
-  await app.register(authRoutes,   { prefix: '/api/v1' })
-  await app.register(catalogRoutes, { prefix: '/api/v1' })
-  // await app.register(salesRoutes, { prefix: '/api/v1' })   // próximamente
+  await app.register(authRoutes,      { prefix: '/api/v1' })
+  await app.register(catalogRoutes,   { prefix: '/api/v1' })
+  await app.register(inventoryRoutes, { prefix: '/api/v1' })
+  await app.register(salesRoutes,     { prefix: '/api/v1' })
 
   // ── Arrancar ──────────────────────────────────────────────
   await app.listen({ port: env.PORT, host: '0.0.0.0' })

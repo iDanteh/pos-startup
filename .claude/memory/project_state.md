@@ -76,23 +76,22 @@ Probado manualmente: registro → login → crear categoría → crear producto 
 ### ✅ PASO 2 — Módulo Catalog
 ✅ Productos y categorías implementados con los 7 endpoints.
 
-### PASO 3 — Módulo Inventory (básico)
-Solo stock_entries y stock_movements. Las OC (purchase orders) son PASO 5.
-Endpoints mínimos:
-- `GET  /api/v1/inventory` — niveles actuales de stock
-- `POST /api/v1/inventory/adjust` — ajuste manual con auditoría
+### ✅ PASO 3 — Módulo Inventory (básico)
+3 endpoints funcionales. SELECT FOR UPDATE para ajustes atómicos. Warehouse default creado en la tx ACID de registro.
+- `GET  /api/v1/inventory` — niveles de stock con JOIN, flag belowMinimum, filtro belowMinOnly
+- `POST /api/v1/inventory/adjust` — ajuste manual con auditoría (newQuantity absoluta, no delta)
+- `GET  /api/v1/inventory/warehouses` — listar almacenes del tenant
+- RegisterTenantHandler ahora crea "Almacén Principal" (is_default=true) en la misma transacción ACID
 
-### PASO 4 — Módulo Sales (el core)
-Este es el más crítico. La transacción ACID de venta toca:
-sales → sale_items → payments → stock_entries → stock_movements → journal_entries
-Todo en una sola transacción via UnitOfWork.
-Endpoints mínimos:
-- `POST /api/v1/cash-sessions`           — abrir turno
+### ✅ PASO 4 — Módulo Sales (completo)
+Transacción ACID: SELECT FOR UPDATE en productos → INSERT sales/items/payments → stockRepo.adjust(client).
+- `POST /api/v1/cash-sessions` — abrir turno (guard: una sola sesión OPEN por terminal)
 - `POST /api/v1/cash-sessions/:id/close` — cerrar turno
-- `POST /api/v1/sales`                   — crear venta (la transacción ACID)
-- `GET  /api/v1/sales`                   — listar por sesión
-- `GET  /api/v1/sales/:id`
-- `POST /api/v1/sales/:id/void`          — cancelar venta
+- `GET  /api/v1/cash-sessions/current?terminalId=X` — sesión actual con totales acumulados
+- `POST /api/v1/sales` — crear venta ACID (cálculo IVA correcto, validación de pago, descuento de stock en misma tx)
+- `GET  /api/v1/sales` — listar (excluye VOIDED)
+- `GET  /api/v1/sales/:id` — detalle con ítems y pagos
+- `POST /api/v1/sales/:id/void` — anular + revertir stock en misma tx
 
 ### PASO 5 — Módulo Restaurant
 Solo activar si tenant_config.modules incluye "TABLES".

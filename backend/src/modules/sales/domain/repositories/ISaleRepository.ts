@@ -1,62 +1,75 @@
-// CONTRATO — Sales Module
-// Implementar en: src/modules/sales/infrastructure/repositories/SaleRepository.ts
-
 import { PoolClient } from 'pg'
 
-export interface SaleRecord {
+// ── Snapshots ──────────────────────────────────────────────────────────────
+
+export interface SaleSnapshot {
   id:             string
   tenantId:       string
-  cashSessionId:  string
-  terminalId:     string
+  cashSessionId:  string | null
+  terminalId:     string | null
   userId:         string
-  customerId?:    string
-  tableId?:       string
-  orderId?:       string
-  status:         'OPEN' | 'CLOSED' | 'CANCELLED' | 'REFUNDED' | 'PARTIAL_REFUND'
+  status:         'OPEN' | 'CLOSED' | 'VOIDED'
   channel:        'POS' | 'ONLINE' | 'DELIVERY'
   subtotal:       number
   taxAmount:      number
   discountAmount: number
   total:          number
+  notes:          string | null
   createdAt:      Date
-  closedAt?:      Date
-  items:          SaleItemRecord[]
-  payments:       PaymentRecord[]
+  closedAt:       Date | null
 }
 
-export interface SaleItemRecord {
+export interface SaleItemSnapshot {
   id:             string
   saleId:         string
-  tenantId:       string
   productId:      string
-  variantId?:     string
-  productName:    string
   unitPrice:      number
+  quantity:       number
   taxRate:        number
   taxIncluded:    boolean
-  quantity:       number
   discountAmount: number
   subtotal:       number
   taxAmount:      number
   total:          number
+  notes:          string | null
 }
 
-export interface PaymentRecord {
+export interface PaymentSnapshot {
   id:           string
   saleId:       string
-  tenantId:     string
-  method:       string
+  method:       'CASH' | 'CARD_CREDIT' | 'CARD_DEBIT' | 'TRANSFER' | 'QR' | 'VOUCHER'
   amount:       number
-  reference?:   string
-  cashTendered?: number
-  cashChange?:   number
+  reference:    string | null
+  cashTendered: number | null
+  cashChange:   number | null
   processedAt:  Date
 }
 
+export interface CashSessionSnapshot {
+  id:          string
+  tenantId:    string
+  terminalId:  string
+  userId:      string
+  status:      'OPEN' | 'CLOSED'
+  openingCash: number
+  closingCash: number | null
+  openedAt:    Date
+  closedAt:    Date | null
+}
+
+// ── Interfaz del repositorio ───────────────────────────────────────────────
+
 export interface ISaleRepository {
-  findById(id: string, tenantId: string): Promise<SaleRecord | null>
-  findBySession(sessionId: string, tenantId: string, page: number, limit: number): Promise<SaleRecord[]>
-  save(sale: SaleRecord, client?: PoolClient): Promise<void>
-  saveItems(items: SaleItemRecord[], client?: PoolClient): Promise<void>
-  savePayments(payments: PaymentRecord[], client?: PoolClient): Promise<void>
+  // Cash sessions
+  findOpenSession(tenantId: string, terminalId: string): Promise<CashSessionSnapshot | null>
+  findSessionById(id: string, tenantId: string): Promise<CashSessionSnapshot | null>
+  saveSession(session: CashSessionSnapshot, client?: PoolClient): Promise<void>
+  closeSession(id: string, tenantId: string, closingCash: number, client?: PoolClient): Promise<void>
+
+  // Sales
+  findById(id: string, tenantId: string): Promise<SaleSnapshot | null>
+  saveSale(sale: SaleSnapshot, client: PoolClient): Promise<void>
+  saveItems(items: SaleItemSnapshot[], client: PoolClient): Promise<void>
+  savePayments(payments: PaymentSnapshot[], client: PoolClient): Promise<void>
+  voidSale(id: string, tenantId: string, client: PoolClient): Promise<void>
 }

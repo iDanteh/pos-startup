@@ -1,0 +1,31 @@
+import { createBrowserRouter, Navigate } from 'react-router'
+import { AppShell }       from '@/components/layout/AppShell'
+import { LoginPage }      from '@/features/auth/LoginPage'
+import { PosPage }        from '@/features/pos/PosPage'
+import { DashboardPage }  from '@/features/dashboard/DashboardPage'
+import { CatalogPage }    from '@/features/catalog/CatalogPage'
+import { InventoryPage }  from '@/features/inventory/InventoryPage'
+import { ProtectedRoute } from './ProtectedRoute'
+
+export const router = createBrowserRouter([
+  {
+    path:    '/login',
+    element: <LoginPage />,
+  },
+  {
+    element: <ProtectedRoute />,
+    children: [
+      {
+        element: <AppShell />,
+        children: [
+          { index: true, element: <Navigate to="/pos" replace /> },
+          { path: '/pos',       element: <PosPage />       },
+          { path: '/dashboard', element: <DashboardPage /> },
+          { path: '/catalog',   element: <CatalogPage />   },
+          { path: '/inventory', element: <InventoryPage /> },
+        ],
+      },
+    ],
+  },
+  { path: '*', element: <Navigate to="/pos" replace /> },
+])

@@ -100,6 +100,17 @@ export class RegisterTenantHandler {
         )
       }
 
+      // Crear almacén principal (warehouse default) del tenant.
+      // Por qué aquí y no en Inventory: el tenant debe tener al menos 1 almacén
+      // desde el primer segundo, o los ajustes de stock fallarían sin un warehouseId.
+      // Al hacerlo en esta misma transacción, garantizamos consistencia ACID:
+      // si algo falla, no queda un tenant sin almacén ni un almacén sin tenant.
+      await client.query(
+        `INSERT INTO warehouses (tenant_id, name, is_default, is_active, created_at)
+         VALUES ($1, 'Almacén Principal', TRUE, TRUE, NOW())`,
+        [tenant.id]
+      )
+
       // Crear usuario owner
       const user = User.create({
         tenantId:     tenant.id,

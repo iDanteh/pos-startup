@@ -1,34 +1,36 @@
-// DTOs de entrada y salida para el módulo Inventory
+// ── Entrada ───────────────────────────────────────────────────────────────
 
 export interface AdjustStockDto {
   productId:   string
-  variantId?:  string
   warehouseId: string
-  quantity:    number     // positivo o negativo
-  reason:      string
+  /**
+   * Cantidad absoluta después del ajuste (lo que el operador contó físicamente).
+   * El sistema calcula el delta = newQuantity - stockActual.
+   */
+  newQuantity: number
   notes?:      string
 }
 
+// ── Salida ────────────────────────────────────────────────────────────────
+
 export interface StockLevelResponseDto {
-  productId:    string
-  productName:  string
-  variantId:    string | null
-  warehouseId:  string
+  productId:     string
+  productName:   string
+  sku:           string | null
+  barcode:       string | null
+  warehouseId:   string
   warehouseName: string
-  quantity:     number
-  minStock:     number | null
-  belowMinimum: boolean
+  quantity:      number
+  minStock:      number | null
+  /** true si quantity < minStock (minStock debe ser > 0) */
+  belowMinimum:  boolean
+  updatedAt:     Date
 }
 
-export interface CreatePurchaseOrderDto {
-  supplierId:        string
-  warehouseId:       string
-  expectedDelivery?: string   // ISO date
-  notes?:            string
-  items: {
-    productId:  string
-    variantId?: string
-    quantity:   number
-    unitCost:   number
-  }[]
+export interface AdjustStockResponseDto {
+  productId:    string
+  warehouseId:  string
+  quantityBefore: number
+  quantityAfter:  number
+  delta:          number
 }
