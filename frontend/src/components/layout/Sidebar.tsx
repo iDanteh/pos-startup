@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router'
 import {
   LayoutDashboard, ShoppingCart, Package, Boxes,
-  UtensilsCrossed, MonitorSmartphone, BookOpen, Users,
+  UtensilsCrossed, MonitorSmartphone, BookOpen, Users, Settings,
   LogOut, Store,
 } from 'lucide-react'
 import { cn } from '@/lib/cn'
@@ -16,6 +16,7 @@ const nav = [
   { to: '/kds',        icon: MonitorSmartphone, label: 'Cocina'        },
   { to: '/accounting', icon: BookOpen,          label: 'Contabilidad'  },
   { to: '/users',      icon: Users,             label: 'Usuarios'      },
+  { to: '/settings',   icon: Settings,          label: 'Configuración' },
 ]
 
 export function Sidebar() {
