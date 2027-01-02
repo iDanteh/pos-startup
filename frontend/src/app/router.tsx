@@ -1,13 +1,14 @@
 import { createBrowserRouter, Navigate } from 'react-router'
-import { AppShell }        from '@/components/layout/AppShell'
-import { LoginPage }       from '@/features/auth/LoginPage'
-import { PosPage }         from '@/features/pos/PosPage'
-import { DashboardPage }   from '@/features/dashboard/DashboardPage'
-import { CatalogPage }     from '@/features/catalog/CatalogPage'
-import { InventoryPage }   from '@/features/inventory/InventoryPage'
-import { TablesPage }      from '@/features/restaurant/TablesPage'
-import { KdsPage }         from '@/features/restaurant/KdsPage'
-import { ProtectedRoute }  from './ProtectedRoute'
+import { AppShell }          from '@/components/layout/AppShell'
+import { LoginPage }         from '@/features/auth/LoginPage'
+import { PosPage }           from '@/features/pos/PosPage'
+import { DashboardPage }     from '@/features/dashboard/DashboardPage'
+import { CatalogPage }       from '@/features/catalog/CatalogPage'
+import { InventoryPage }     from '@/features/inventory/InventoryPage'
+import { TablesPage }        from '@/features/restaurant/TablesPage'
+import { KdsPage }           from '@/features/restaurant/KdsPage'
+import { AccountingPage }    from '@/features/accounting/AccountingPage'
+import { ProtectedRoute }    from './ProtectedRoute'
 
 export const router = createBrowserRouter([
   {
@@ -25,8 +26,9 @@ export const router = createBrowserRouter([
           { path: '/dashboard', element: <DashboardPage /> },
           { path: '/catalog',   element: <CatalogPage />   },
           { path: '/inventory', element: <InventoryPage /> },
-          { path: '/tables',    element: <TablesPage />    },
-          { path: '/kds',       element: <KdsPage />       },
+          { path: '/tables',     element: <TablesPage />     },
+          { path: '/kds',        element: <KdsPage />        },
+          { path: '/accounting', element: <AccountingPage /> },
         ],
       },
     ],

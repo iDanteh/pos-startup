@@ -9,6 +9,7 @@ import { ITenantRepository  } from '../../../domain/repositories/ITenantReposito
 import { IUserRepository    } from '../../../domain/repositories/IUserRepository'
 import { UnitOfWork         } from '../../../../../shared/infrastructure/database/UnitOfWork'
 import { RegisterTenantCommand } from './RegisterTenantCommand'
+import { AccountingRepository } from '../../../../accounting/infrastructure/repositories/AccountingRepository'
 
 // Permisos del Owner: acceso total
 const OWNER_PERMISSIONS = [
@@ -111,6 +112,13 @@ export class RegisterTenantHandler {
          VALUES ($1, 'Almacén Principal', TRUE, TRUE, NOW())`,
         [tenant.id]
       )
+
+      // Crear catálogo de cuentas contables por defecto.
+      // Por qué aquí: el primer asiento de venta puede llegar segundos después de
+      // registrar el tenant; si las cuentas no existen el asiento simplemente se omite.
+      // Al crearlas en esta misma tx garantizamos que siempre están disponibles.
+      const accountingRepo = new AccountingRepository(this.pool)
+      await accountingRepo.ensureDefaultAccounts(tenant.id, client)
 
       // Crear usuario owner
       const user = User.create({

@@ -4,6 +4,8 @@ import { ISaleRepository            } from '../../../domain/repositories/ISaleRe
 import { IStockRepository           } from '../../../../inventory/domain/repositories/IStockRepository'
 import { UnitOfWork                 } from '../../../../../shared/infrastructure/database/UnitOfWork'
 import { VoidSaleCommand            } from './VoidSaleCommand'
+import { eventBus                   } from '../../../../../shared/infrastructure/events/EventBus'
+import { SaleVoidedEvent            } from '../../../domain/events/SaleVoidedEvent'
 
 export class VoidSaleHandler {
   constructor(
@@ -73,6 +75,15 @@ export class VoidSaleHandler {
       }
 
       await uow.commit()
+
+      eventBus.publish([new SaleVoidedEvent(cmd.tenantId, {
+        saleId:    cmd.saleId,
+        userId:    cmd.userId,
+        subtotal:  sale.subtotal,
+        taxAmount: sale.taxAmount,
+        total:     sale.total,
+      })]).catch(e => console.error('[VoidSaleHandler] eventBus.publish failed:', e))
+
       return ok(undefined)
 
     } catch (error) {

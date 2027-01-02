@@ -5,17 +5,34 @@ import fastifyCors                  from '@fastify/cors'
 import { ZodError                 } from 'zod'
 import { env                      } from './config/env'
 import { runMigrations            } from './shared/infrastructure/database/migrate'
+import { pool                     } from './shared/infrastructure/database/connection'
+import { eventBus                 } from './shared/infrastructure/events/EventBus'
 import { authRoutes               } from './modules/auth/http/auth.routes'
 import { catalogRoutes           } from './modules/catalog/http/catalog.routes'
 import { inventoryRoutes         } from './modules/inventory/http/inventory.routes'
 import { salesRoutes             } from './modules/sales/http/sales.routes'
-import { restaurantRoutes       } from './modules/restaurant/http/restaurant.routes'
+import { restaurantRoutes        } from './modules/restaurant/http/restaurant.routes'
+import { accountingRoutes        } from './modules/accounting/http/accounting.routes'
+import { SaleClosedAccountingHandler } from './modules/accounting/application/handlers/SaleClosedAccountingHandler'
+import { SaleClosedEvent          } from './modules/sales/domain/events/SaleClosedEvent'
+import { SaleVoidedEvent          } from './modules/sales/domain/events/SaleVoidedEvent'
 
 async function bootstrap() {
   // ── Migraciones ───────────────────────────────────────────
-  // Se ejecutan antes de levantar el servidor. Son idempotentes:
-  // CREATE TABLE/INDEX IF NOT EXISTS → nunca destruyen datos existentes.
   await runMigrations()
+
+  // ── Suscriptores de dominio ───────────────────────────────
+  // Se registran antes de levantar el servidor para que ningún evento
+  // emitido durante el warm-up quede sin handler.
+  const accountingHandler = new SaleClosedAccountingHandler(pool)
+  eventBus.subscribe<SaleClosedEvent>(
+    SaleClosedEvent.EVENT_NAME,
+    e => accountingHandler.onSaleClosed(e),
+  )
+  eventBus.subscribe<SaleVoidedEvent>(
+    SaleVoidedEvent.EVENT_NAME,
+    e => accountingHandler.onSaleVoided(e),
+  )
 
   const app: FastifyInstance = Fastify({
     logger: {
@@ -66,11 +83,12 @@ async function bootstrap() {
   }))
 
   // ── Módulos ───────────────────────────────────────────────
-  await app.register(authRoutes,      { prefix: '/api/v1' })
-  await app.register(catalogRoutes,   { prefix: '/api/v1' })
-  await app.register(inventoryRoutes, { prefix: '/api/v1' })
-  await app.register(salesRoutes,       { prefix: '/api/v1' })
-  await app.register(restaurantRoutes,  { prefix: '/api/v1' })
+  await app.register(authRoutes,       { prefix: '/api/v1' })
+  await app.register(catalogRoutes,    { prefix: '/api/v1' })
+  await app.register(inventoryRoutes,  { prefix: '/api/v1' })
+  await app.register(salesRoutes,      { prefix: '/api/v1' })
+  await app.register(restaurantRoutes, { prefix: '/api/v1' })
+  await app.register(accountingRoutes, { prefix: '/api/v1' })
 
   // ── Arrancar ──────────────────────────────────────────────
   await app.listen({ port: env.PORT, host: '0.0.0.0' })

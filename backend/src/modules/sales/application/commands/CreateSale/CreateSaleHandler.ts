@@ -6,6 +6,8 @@ import { IStockRepository              } from '../../../../inventory/domain/repo
 import { UnitOfWork                    } from '../../../../../shared/infrastructure/database/UnitOfWork'
 import { CreateSaleCommand, SaleItemInput, PaymentInput } from './CreateSaleCommand'
 import { SaleItemSnapshot, PaymentSnapshot } from '../../../domain/repositories/ISaleRepository'
+import { eventBus                      } from '../../../../../shared/infrastructure/events/EventBus'
+import { SaleClosedEvent               } from '../../../domain/events/SaleClosedEvent'
 
 // ── Tipos internos de cálculo ──────────────────────────────────────────────
 
@@ -292,6 +294,18 @@ export class CreateSaleHandler {
       }
 
       await uow.commit()
+
+      // Emitir domain event — fire-and-forget: el asiento contable es secundario;
+      // no queremos que un fallo contable reviente una venta ya confirmada en DB.
+      eventBus.publish([new SaleClosedEvent(cmd.tenantId, {
+        saleId,
+        userId:    cmd.userId,
+        subtotal:  saleSubtotal,
+        taxAmount: saleTax,
+        total:     saleTotal,
+        payments:  cmd.payments.map(p => ({ method: p.method, amount: p.amount })),
+      })]).catch(e => console.error('[CreateSaleHandler] eventBus.publish failed:', e))
+
       return ok({ saleId })
 
     } catch (error) {
