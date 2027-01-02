@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, Link } from 'react-router'
 import { Store } from 'lucide-react'
 import { login as apiLogin } from '@/api/auth'
 import { useAuthStore } from './authStore'
@@ -122,7 +122,10 @@ export function LoginPage() {
         </div>
 
         <p className="mt-5 text-center text-micro-12 text-fg-tertiary">
-          Sistema POS • v0.1.0
+          ¿No tienes cuenta?{' '}
+          <Link to="/register" className="text-brand-600 hover:underline font-medium">
+            Registrar negocio
+          </Link>
         </p>
       </div>
     </div>

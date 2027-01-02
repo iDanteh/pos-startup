@@ -16,6 +16,7 @@ interface ProductRow {
   name:           string
   price:          number
   cost:           number
+  avgCost:        number   // costo promedio ponderado — usado para COGS
   taxRate:        number
   taxIncluded:    boolean
   trackInventory: boolean
@@ -159,7 +160,8 @@ export class CreateSaleHandler {
       //     el stock se descuente sin race conditions.
       const productIds = cmd.items.map(i => i.productId)
       const { rows: productRows } = await client.query<ProductRow>(
-        `SELECT id, name, price::float, cost::float, tax_rate::float AS "taxRate",
+        `SELECT id, name, price::float, cost::float, avg_cost::float AS "avgCost",
+                tax_rate::float AS "taxRate",
                 tax_included AS "taxIncluded", track_inventory AS "trackInventory",
                 is_active AS "isActive"
          FROM products
@@ -235,6 +237,7 @@ export class CreateSaleHandler {
         saleId,
         productId:      l.product.id,
         unitPrice:      l.unitPrice,
+        unitCost:       l.product.avgCost,   // snapshot del costo promedio
         quantity:       l.item.quantity,
         taxRate:        l.product.taxRate,
         taxIncluded:    l.product.taxIncluded,
@@ -295,6 +298,9 @@ export class CreateSaleHandler {
 
       await uow.commit()
 
+      // COGS = suma del costo promedio × cantidad de cada línea
+      const cogsTotal = round2(lines.reduce((s, l) => s + l.product.avgCost * l.item.quantity, 0))
+
       // Emitir domain event — fire-and-forget: el asiento contable es secundario;
       // no queremos que un fallo contable reviente una venta ya confirmada en DB.
       eventBus.publish([new SaleClosedEvent(cmd.tenantId, {
@@ -303,6 +309,7 @@ export class CreateSaleHandler {
         subtotal:  saleSubtotal,
         taxAmount: saleTax,
         total:     saleTotal,
+        cogsTotal,
         payments:  cmd.payments.map(p => ({ method: p.method, amount: p.amount })),
       })]).catch(e => console.error('[CreateSaleHandler] eventBus.publish failed:', e))
 

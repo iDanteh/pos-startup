@@ -4,5 +4,7 @@ export interface AdjustStockCommand {
   productId:   string
   warehouseId: string
   newQuantity: number   // cantidad absoluta deseada
+  type?:       'ADJUSTMENT' | 'PURCHASE' | 'INITIAL'   // default: ADJUSTMENT
+  unitCost?:   number   // costo unitario (para recalcular promedio ponderado en PURCHASE)
   notes?:      string
 }

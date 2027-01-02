@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
-import { Search, Package, Upload } from 'lucide-react'
-import { listProducts, listCategories } from '@/api/products'
+import { Search, Package, Upload, Plus, X } from 'lucide-react'
+import { listProducts, listCategories, createProduct } from '@/api/products'
 import { Card }    from '@/components/ui/Card'
 import { Badge }   from '@/components/ui/Badge'
 import { Button }  from '@/components/ui/Button'
@@ -11,9 +11,11 @@ import { formatMXN } from '@/lib/format'
 
 export function CatalogPage() {
   const navigate    = useNavigate()
-  const [search,    setSearch]    = useState('')
-  const [activeCat, setActiveCat] = useState<string | 'all'>('all')
-  const [page,      setPage]      = useState(1)
+  const qc          = useQueryClient()
+  const [search,      setSearch]      = useState('')
+  const [activeCat,   setActiveCat]   = useState<string | 'all'>('all')
+  const [page,        setPage]        = useState(1)
+  const [showCreate,  setShowCreate]  = useState(false)
   const LIMIT = 20
 
   const { data: categories = [] } = useQuery({
@@ -42,9 +44,14 @@ export function CatalogPage() {
           <h1 className="text-heading-24 font-semibold text-fg">Catálogo</h1>
           <p className="text-body-14 text-fg-secondary">{data?.total ?? '…'} productos</p>
         </div>
-        <Button variant="secondary" size="sm" onClick={() => navigate('/catalog/import')}>
-          <Upload className="size-4 mr-1.5" />Importar CSV
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="secondary" size="sm" onClick={() => navigate('/catalog/import')}>
+            <Upload className="size-4 mr-1.5" />Importar CSV
+          </Button>
+          <Button variant="primary" size="sm" onClick={() => setShowCreate(true)}>
+            <Plus className="size-4 mr-1.5" />Nuevo producto
+          </Button>
+        </div>
       </div>
 
       {/* Barra de búsqueda */}
@@ -115,6 +122,17 @@ export function CatalogPage() {
         }
       </Card>
 
+      {showCreate && (
+        <CreateProductModal
+          categories={categories}
+          onClose={() => setShowCreate(false)}
+          onSuccess={() => {
+            setShowCreate(false)
+            qc.invalidateQueries({ queryKey: ['products'] })
+          }}
+        />
+      )}
+
       {/* Paginación */}
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
@@ -139,6 +157,189 @@ export function CatalogPage() {
           </div>
         </div>
       )}
+    </div>
+  )
+}
+
+// ── Modal crear producto ──────────────────────────────────────────────────────
+
+const inputCls = 'w-full h-9 rounded-md border border-line bg-card px-3 text-small-13 text-fg placeholder:text-fg-tertiary focus:outline-none focus:border-action transition-colors'
+
+function CreateProductModal({
+  categories,
+  onClose,
+  onSuccess,
+}: {
+  categories: { id: string; name: string }[]
+  onClose:    () => void
+  onSuccess:  () => void
+}) {
+  const [form, setForm] = useState({
+    name:           '',
+    barcode:        '',
+    categoryId:     '',
+    price:          '',
+    cost:           '',
+    taxIncluded:    false,
+    trackInventory: true,
+    minStock:       '',
+  })
+  const [error, setError] = useState('')
+
+  const mut = useMutation({
+    mutationFn: () => createProduct({
+      name:           form.name.trim(),
+      barcode:        form.barcode.trim() || null,
+      sku:            null,
+      categoryId:     form.categoryId || null,
+      description:    null,
+      unit:           'pza',
+      price:          parseFloat(form.price),
+      cost:           parseFloat(form.cost) || 0,
+      taxRate:        0.16,
+      taxIncluded:    form.taxIncluded,
+      trackInventory: form.trackInventory,
+      minStock:       form.minStock ? parseInt(form.minStock) : null,
+      imageUrl:       null,
+      isActive:       true,
+    }),
+    onSuccess,
+    onError: () => setError('No se pudo guardar el producto. Verifica los datos.'),
+  })
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    setError('')
+    if (!form.name.trim())           return setError('El nombre es requerido.')
+    if (!form.price || isNaN(parseFloat(form.price))) return setError('El precio debe ser un número válido.')
+    mut.mutate()
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+      <div className="w-full max-w-md rounded-xl border border-line bg-card shadow-xl">
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-line px-5 py-4">
+          <h2 className="text-small-13 font-semibold text-fg">Nuevo producto</h2>
+          <button onClick={onClose} className="rounded-sm p-1 text-fg-tertiary hover:text-fg transition-colors">
+            <X className="size-4" />
+          </button>
+        </div>
+
+        {/* Body */}
+        <form onSubmit={handleSubmit} className="p-5 space-y-4">
+          <div className="space-y-1.5">
+            <label className="text-small-13 font-medium text-fg">Nombre <span className="text-danger-text">*</span></label>
+            <input
+              autoFocus
+              value={form.name}
+              onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
+              className={inputCls}
+              placeholder="Ej. Coca-Cola 600ml"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label className="text-small-13 font-medium text-fg">Código de barras <span className="text-micro-12 font-normal text-fg-tertiary">opcional</span></label>
+              <input
+                value={form.barcode}
+                onChange={e => setForm(f => ({ ...f, barcode: e.target.value }))}
+                className={inputCls}
+                placeholder="7501234567890"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-small-13 font-medium text-fg">Categoría <span className="text-micro-12 font-normal text-fg-tertiary">opcional</span></label>
+              <select
+                value={form.categoryId}
+                onChange={e => setForm(f => ({ ...f, categoryId: e.target.value }))}
+                className={inputCls}
+              >
+                <option value="">Sin categoría</option>
+                {categories.map(c => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label className="text-small-13 font-medium text-fg">Precio de venta <span className="text-danger-text">*</span></label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-small-13 text-fg-tertiary">$</span>
+                <input
+                  type="number" min="0" step="0.01"
+                  value={form.price}
+                  onChange={e => setForm(f => ({ ...f, price: e.target.value }))}
+                  className={`${inputCls} pl-6`}
+                  placeholder="0.00"
+                />
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-small-13 font-medium text-fg">Costo <span className="text-micro-12 font-normal text-fg-tertiary">opcional</span></label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-small-13 text-fg-tertiary">$</span>
+                <input
+                  type="number" min="0" step="0.01"
+                  value={form.cost}
+                  onChange={e => setForm(f => ({ ...f, cost: e.target.value }))}
+                  className={`${inputCls} pl-6`}
+                  placeholder="0.00"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-3">
+            <label className="flex items-center gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={form.taxIncluded}
+                onChange={e => setForm(f => ({ ...f, taxIncluded: e.target.checked }))}
+                className="size-4 rounded border-line accent-action"
+              />
+              <span className="text-small-13 text-fg">Precio incluye IVA (16%)</span>
+            </label>
+            <label className="flex items-center gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={form.trackInventory}
+                onChange={e => setForm(f => ({ ...f, trackInventory: e.target.checked }))}
+                className="size-4 rounded border-line accent-action"
+              />
+              <span className="text-small-13 text-fg">Controlar inventario</span>
+            </label>
+          </div>
+
+          {form.trackInventory && (
+            <div className="space-y-1.5">
+              <label className="text-small-13 font-medium text-fg">Stock mínimo <span className="text-micro-12 font-normal text-fg-tertiary">opcional</span></label>
+              <input
+                type="number" min="0" step="1"
+                value={form.minStock}
+                onChange={e => setForm(f => ({ ...f, minStock: e.target.value }))}
+                className={inputCls}
+                placeholder="Ej. 5"
+              />
+            </div>
+          )}
+
+          {error && (
+            <p className="text-small-13 text-danger-text">{error}</p>
+          )}
+        </form>
+
+        {/* Footer */}
+        <div className="flex justify-end gap-2 border-t border-line px-5 py-4">
+          <Button variant="secondary" size="sm" onClick={onClose}>Cancelar</Button>
+          <Button variant="primary" size="sm" loading={mut.isPending} onClick={handleSubmit as never}>
+            Crear producto
+          </Button>
+        </div>
+      </div>
     </div>
   )
 }

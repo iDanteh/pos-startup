@@ -36,6 +36,8 @@ export class InventoryController {
       productId:   body.productId,
       warehouseId: body.warehouseId,
       newQuantity: body.newQuantity,
+      type:        body.type,
+      unitCost:    body.unitCost,
       notes:       body.notes,
     })
 

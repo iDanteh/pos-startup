@@ -6,6 +6,7 @@ export interface SaleVoidedPayload {
   subtotal:  number
   taxAmount: number
   total:     number
+  cogsTotal: number
 }
 
 export class SaleVoidedEvent extends BaseDomainEvent {

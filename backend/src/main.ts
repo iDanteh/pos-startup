@@ -15,6 +15,7 @@ import { salesRoutes             } from './modules/sales/http/sales.routes'
 import { restaurantRoutes        } from './modules/restaurant/http/restaurant.routes'
 import { accountingRoutes        } from './modules/accounting/http/accounting.routes'
 import { settingsRoutes         } from './modules/auth/http/settings.routes'
+import { adminRoutes            } from './modules/admin/http/admin.routes'
 import { SaleClosedAccountingHandler } from './modules/accounting/application/handlers/SaleClosedAccountingHandler'
 import { SaleClosedEvent          } from './modules/sales/domain/events/SaleClosedEvent'
 import { SaleVoidedEvent          } from './modules/sales/domain/events/SaleVoidedEvent'
@@ -93,6 +94,7 @@ async function bootstrap() {
   await app.register(restaurantRoutes, { prefix: '/api/v1' })
   await app.register(accountingRoutes, { prefix: '/api/v1' })
   await app.register(settingsRoutes,   { prefix: '/api/v1' })
+  await app.register(adminRoutes,      { prefix: '/api/v1' })
 
   // ── Arrancar ──────────────────────────────────────────────
   await app.listen({ port: env.PORT, host: '0.0.0.0' })

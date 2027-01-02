@@ -11,6 +11,7 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1, 'DATABASE_URL es requerida'),
   JWT_SECRET:   z.string().min(32, 'JWT_SECRET debe tener al menos 32 caracteres'),
   BCRYPT_ROUNDS: z.coerce.number().default(12),
+  ADMIN_SECRET: z.string().min(16, 'ADMIN_SECRET debe tener al menos 16 caracteres').default('super-secret-admin-key-change-in-prod'),
 })
 
 // parse() lanza si algo falla — intencional en startup

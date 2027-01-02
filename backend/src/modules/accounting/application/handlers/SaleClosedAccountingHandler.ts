@@ -36,10 +36,14 @@ export class SaleClosedAccountingHandler {
 
     // Resolver cuentas del tenant — si no existen aún (tenant pre-migración),
     // no creamos el asiento para no lanzar un FK error.
-    const caja    = await this.repo.findByCode('1100', tenantId)
-    const bancos  = await this.repo.findByCode('1200', tenantId)
-    const ingresos = await this.repo.findByCode('4100', tenantId)
-    const iva     = await this.repo.findByCode('2100', tenantId)
+    const [caja, bancos, ingresos, iva, cogs, inventario] = await Promise.all([
+      this.repo.findByCode('1100', tenantId),
+      this.repo.findByCode('1200', tenantId),
+      this.repo.findByCode('4100', tenantId),
+      this.repo.findByCode('2100', tenantId),
+      this.repo.findByCode('5100', tenantId),
+      this.repo.findByCode('1300', tenantId),
+    ])
 
     if (!ingresos || !iva) {
       console.warn(`[Accounting] Cuentas base no encontradas para tenant ${tenantId} — omitiendo asiento`)
@@ -94,6 +98,28 @@ export class SaleClosedAccountingHandler {
       })
     }
 
+    // COGS: DÉBITO 5100 Costo de ventas / CRÉDITO 1300 Inventario
+    if (payload.cogsTotal > 0 && cogs && inventario) {
+      lines.push({
+        id:             randomUUID(),
+        journalEntryId: entryId,
+        tenantId,
+        accountId: cogs.id,
+        debit:     payload.cogsTotal,
+        credit:    0,
+        description: `Costo de venta ${payload.saleId.slice(0, 8)}`,
+      })
+      lines.push({
+        id:             randomUUID(),
+        journalEntryId: entryId,
+        tenantId,
+        accountId: inventario.id,
+        debit:     0,
+        credit:    payload.cogsTotal,
+        description: `Salida de inventario ${payload.saleId.slice(0, 8)}`,
+      })
+    }
+
     if (lines.length === 0) return
 
     const entry: JournalEntryRecord = {
@@ -115,10 +141,14 @@ export class SaleClosedAccountingHandler {
   async onSaleVoided(event: SaleVoidedEvent): Promise<void> {
     const { tenantId, payload } = event
 
-    const caja    = await this.repo.findByCode('1100', tenantId)
-    const bancos  = await this.repo.findByCode('1200', tenantId)
-    const ingresos = await this.repo.findByCode('4100', tenantId)
-    const iva     = await this.repo.findByCode('2100', tenantId)
+    const [caja, bancos, ingresos, iva, cogsAcc, inventario] = await Promise.all([
+      this.repo.findByCode('1100', tenantId),
+      this.repo.findByCode('1200', tenantId),
+      this.repo.findByCode('4100', tenantId),
+      this.repo.findByCode('2100', tenantId),
+      this.repo.findByCode('5100', tenantId),
+      this.repo.findByCode('1300', tenantId),
+    ])
 
     if (!ingresos || !iva || (!caja && !bancos)) {
       console.warn(`[Accounting] Cuentas base no encontradas para tenant ${tenantId} — omitiendo reversión`)
@@ -161,6 +191,28 @@ export class SaleClosedAccountingHandler {
       credit:    payload.total,
       description: `Anulación venta ${payload.saleId.slice(0, 8)}`,
     })
+
+    // Reversa COGS: CRÉDITO 5100 / DÉBITO 1300
+    if (payload.cogsTotal > 0 && cogsAcc && inventario) {
+      lines.push({
+        id:             randomUUID(),
+        journalEntryId: entryId,
+        tenantId,
+        accountId: cogsAcc.id,
+        debit:     0,
+        credit:    payload.cogsTotal,
+        description: `Reversión costo de venta ${payload.saleId.slice(0, 8)}`,
+      })
+      lines.push({
+        id:             randomUUID(),
+        journalEntryId: entryId,
+        tenantId,
+        accountId: inventario.id,
+        debit:     payload.cogsTotal,
+        credit:    0,
+        description: `Retorno a inventario ${payload.saleId.slice(0, 8)}`,
+      })
+    }
 
     const entry: JournalEntryRecord = {
       id:            entryId,

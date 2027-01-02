@@ -25,15 +25,20 @@ export class VoidSaleHandler {
       return err({ code: 'SALE_ALREADY_CLOSED', message: 'La venta ya fue anulada' })
     }
 
-    // 2. Cargar los ítems para revertir el stock
+    // 2. Cargar los ítems para revertir el stock y calcular COGS
     const { rows: itemRows } = await this.pool.query(
       `SELECT si.product_id, si.quantity::float,
+              si.unit_cost::float AS unit_cost,
               p.track_inventory
        FROM sale_items si
        JOIN products p ON p.id = si.product_id
        WHERE si.sale_id = $1`,
       [cmd.saleId]
     )
+    const cogsTotal = Math.round(
+      itemRows.reduce((s: number, r: { quantity: number; unit_cost: number }) =>
+        s + r.quantity * r.unit_cost, 0) * 100
+    ) / 100
 
     // 3. Obtener el warehouse default del tenant para las reversiones
     const wh = await this.stockRepo.getDefaultWarehouse(cmd.tenantId)
@@ -82,6 +87,7 @@ export class VoidSaleHandler {
         subtotal:  sale.subtotal,
         taxAmount: sale.taxAmount,
         total:     sale.total,
+        cogsTotal,
       })]).catch(e => console.error('[VoidSaleHandler] eventBus.publish failed:', e))
 
       return ok(undefined)

@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import { AppShell }          from '@/components/layout/AppShell'
 import { LoginPage }         from '@/features/auth/LoginPage'
+import { RegisterPage }      from '@/features/auth/RegisterPage'
 import { PosPage }           from '@/features/pos/PosPage'
 import { DashboardPage }     from '@/features/dashboard/DashboardPage'
 import { CatalogPage }       from '@/features/catalog/CatalogPage'
@@ -12,11 +13,17 @@ import { AccountingPage }    from '@/features/accounting/AccountingPage'
 import { UsersPage }         from '@/features/users/UsersPage'
 import { SettingsPage }      from '@/features/settings/SettingsPage'
 import { ProtectedRoute }    from './ProtectedRoute'
+import { AdminLoginPage }    from '@/features/admin/AdminLoginPage'
+import { AdminPage }         from '@/features/admin/AdminPage'
 
 export const router = createBrowserRouter([
   {
     path:    '/login',
     element: <LoginPage />,
+  },
+  {
+    path:    '/register',
+    element: <RegisterPage />,
   },
   {
     element: <ProtectedRoute />,
@@ -38,6 +45,14 @@ export const router = createBrowserRouter([
         ],
       },
     ],
+  },
+  {
+    path:    '/admin/login',
+    element: <AdminLoginPage />,
+  },
+  {
+    path:    '/admin',
+    element: <AdminPage />,
   },
   { path: '*', element: <Navigate to="/pos" replace /> },
 ])

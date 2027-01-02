@@ -120,12 +120,15 @@ export class AccountingRepository {
   async ensureDefaultAccounts(tenantId: string, client: PoolClient): Promise<void> {
     const defaults: Omit<AccountRecord, 'tenantId'>[] = [
       // ACTIVOS
-      { id: randomUUID(), parentId: null, code: '1100', name: 'Caja',              type: 'ASSET',     isSystem: true, isActive: true },
-      { id: randomUUID(), parentId: null, code: '1200', name: 'Bancos',            type: 'ASSET',     isSystem: true, isActive: true },
+      { id: randomUUID(), parentId: null, code: '1100', name: 'Caja',              type: 'ASSET',   isSystem: true, isActive: true },
+      { id: randomUUID(), parentId: null, code: '1200', name: 'Bancos',            type: 'ASSET',   isSystem: true, isActive: true },
+      { id: randomUUID(), parentId: null, code: '1300', name: 'Inventario',        type: 'ASSET',   isSystem: true, isActive: true },
       // PASIVOS
       { id: randomUUID(), parentId: null, code: '2100', name: 'IVA trasladado',    type: 'LIABILITY', isSystem: true, isActive: true },
       // INGRESOS
       { id: randomUUID(), parentId: null, code: '4100', name: 'Ingresos por ventas', type: 'REVENUE', isSystem: true, isActive: true },
+      // COSTOS
+      { id: randomUUID(), parentId: null, code: '5100', name: 'Costo de ventas',   type: 'EXPENSE', isSystem: true, isActive: true },
     ]
 
     for (const acc of defaults) {

@@ -42,15 +42,42 @@ export class AdjustStockHandler {
 
     // 4. Ejecutar el ajuste atómico
     //    El repositorio hace SELECT FOR UPDATE + UPSERT + INSERT en una tx.
+    const movementType = cmd.type ?? 'ADJUSTMENT'
     const { before, after } = await this.stockRepo.adjust({
       tenantId:    cmd.tenantId,
       productId:   cmd.productId,
       warehouseId: cmd.warehouseId,
-      type:        'ADJUSTMENT',
+      type:        movementType,
       newQuantity: cmd.newQuantity,
+      unitCost:    cmd.unitCost,
       notes:       cmd.notes,
       createdBy:   cmd.userId,
     })
+
+    // 5. Para entradas de compra: recalcular costo promedio ponderado
+    //
+    //    Fórmula: avg_nuevo = (qty_antes × avg_antes + qty_entrada × costo_entrada)
+    //                         / qty_después
+    //
+    //    Solo aplicable cuando el stock aumenta (after > before) y se provee unitCost.
+    if (movementType === 'PURCHASE' && cmd.unitCost != null && after > before && after > 0) {
+      const delta = after - before
+
+      // Leer avg_cost actual antes de actualizarlo
+      const { rows: prodRows } = await this.pool.query<{ avg_cost: number }>(
+        `SELECT avg_cost::float AS avg_cost FROM products WHERE id = $1`,
+        [cmd.productId],
+      )
+      const oldAvg = prodRows[0]?.avg_cost ?? 0
+      const newAvg = Math.round(
+        ((before * oldAvg + delta * cmd.unitCost) / after) * 100,
+      ) / 100
+
+      await this.pool.query(
+        `UPDATE products SET avg_cost = $1, updated_at = NOW() WHERE id = $2`,
+        [newAvg, cmd.productId],
+      )
+    }
 
     return ok({
       productId:      cmd.productId,

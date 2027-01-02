@@ -119,6 +119,7 @@ CREATE TABLE IF NOT EXISTS products (
                     CHECK (unit IN ('PIECE','KG','GRAM','LITER','ML','BOX','PACK')),
   price           NUMERIC(12,2) NOT NULL DEFAULT 0,
   cost            NUMERIC(12,2) NOT NULL DEFAULT 0,
+  avg_cost        NUMERIC(12,2) NOT NULL DEFAULT 0,
   tax_rate        NUMERIC(5,4)  NOT NULL DEFAULT 0.1600,
   tax_included    BOOLEAN       NOT NULL DEFAULT TRUE,
   track_inventory BOOLEAN       NOT NULL DEFAULT TRUE,
@@ -221,6 +222,7 @@ CREATE TABLE IF NOT EXISTS sale_items (
   sale_id         UUID          NOT NULL REFERENCES sales(id) ON DELETE CASCADE,
   product_id      UUID          NOT NULL REFERENCES products(id),
   unit_price      NUMERIC(12,2) NOT NULL,
+  unit_cost       NUMERIC(12,2) NOT NULL DEFAULT 0,
   quantity        NUMERIC(10,3) NOT NULL,
   tax_rate        NUMERIC(5,4)  NOT NULL DEFAULT 0.1600,
   tax_included    BOOLEAN       NOT NULL DEFAULT TRUE,
@@ -380,5 +382,15 @@ CREATE INDEX IF NOT EXISTS idx_journal_entries_ref
 
 CREATE INDEX IF NOT EXISTS idx_users_email
   ON users(tenant_id, email) WHERE deleted_at IS NULL;
+
+-- ══════════════════════════════════════════════════════════════
+-- MIGRACIONES INCREMENTALES (ADD COLUMN IF NOT EXISTS)
+-- Se ejecutan después de los CREATE TABLE para que sean idempotentes.
+-- ══════════════════════════════════════════════════════════════
+ALTER TABLE products
+  ADD COLUMN IF NOT EXISTS avg_cost NUMERIC(12,2) NOT NULL DEFAULT 0;
+
+ALTER TABLE sale_items
+  ADD COLUMN IF NOT EXISTS unit_cost NUMERIC(12,2) NOT NULL DEFAULT 0;
 
 `

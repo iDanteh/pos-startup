@@ -24,6 +24,7 @@ export interface SaleItemSnapshot {
   saleId:         string
   productId:      string
   unitPrice:      number
+  unitCost:       number   // snapshot del avg_cost al momento de la venta
   quantity:       number
   taxRate:        number
   taxIncluded:    boolean

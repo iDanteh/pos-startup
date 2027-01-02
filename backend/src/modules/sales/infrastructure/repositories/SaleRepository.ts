@@ -88,11 +88,11 @@ export class SaleRepository implements ISaleRepository {
     for (const i of items) {
       await client.query(
         `INSERT INTO sale_items
-           (id, sale_id, product_id, unit_price, quantity, tax_rate, tax_included,
+           (id, sale_id, product_id, unit_price, unit_cost, quantity, tax_rate, tax_included,
             discount_amount, subtotal, tax_amount, total, notes)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
         [
-          i.id, i.saleId, i.productId, i.unitPrice, i.quantity,
+          i.id, i.saleId, i.productId, i.unitPrice, i.unitCost, i.quantity,
           i.taxRate, i.taxIncluded, i.discountAmount,
           i.subtotal, i.taxAmount, i.total, i.notes,
         ]
