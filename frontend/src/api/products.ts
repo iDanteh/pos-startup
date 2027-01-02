@@ -64,3 +64,27 @@ export function updateProduct(id: string, data: Partial<ProductDto>) {
     body:   JSON.stringify(data),
   })
 }
+
+export interface ImportProductRow {
+  name:            string
+  barcode?:        string
+  price:           number
+  cost?:           number
+  taxIncluded?:    boolean
+  categoryName?:   string
+  minStock?:       number
+  trackInventory?: boolean
+}
+
+export interface ImportResult {
+  imported: number
+  skipped:  number
+  errors:   { row: number; name: string; message: string }[]
+}
+
+export function importProducts(rows: ImportProductRow[]): Promise<ImportResult> {
+  return apiFetch('/products/import', {
+    method: 'POST',
+    body:   JSON.stringify({ rows }),
+  })
+}

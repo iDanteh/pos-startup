@@ -1,13 +1,16 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Search, Package } from 'lucide-react'
+import { useNavigate } from 'react-router'
+import { Search, Package, Upload } from 'lucide-react'
 import { listProducts, listCategories } from '@/api/products'
 import { Card }    from '@/components/ui/Card'
 import { Badge }   from '@/components/ui/Badge'
+import { Button }  from '@/components/ui/Button'
 import { Spinner } from '@/components/ui/Spinner'
 import { formatMXN } from '@/lib/format'
 
 export function CatalogPage() {
+  const navigate    = useNavigate()
   const [search,    setSearch]    = useState('')
   const [activeCat, setActiveCat] = useState<string | 'all'>('all')
   const [page,      setPage]      = useState(1)
@@ -34,11 +37,14 @@ export function CatalogPage() {
 
   return (
     <div className="p-6 space-y-5">
-      <div>
-        <h1 className="text-heading-24 font-semibold text-fg">Catálogo</h1>
-        <p className="text-body-14 text-fg-secondary">
-          {data?.total ?? '…'} productos
-        </p>
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <h1 className="text-heading-24 font-semibold text-fg">Catálogo</h1>
+          <p className="text-body-14 text-fg-secondary">{data?.total ?? '…'} productos</p>
+        </div>
+        <Button variant="secondary" size="sm" onClick={() => navigate('/catalog/import')}>
+          <Upload className="size-4 mr-1.5" />Importar CSV
+        </Button>
       </div>
 
       {/* Barra de búsqueda */}

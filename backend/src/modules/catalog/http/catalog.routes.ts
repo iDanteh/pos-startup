@@ -10,8 +10,10 @@ export async function catalogRoutes(app: FastifyInstance) {
   app.addHook('preHandler', attachContext)
 
   // ── Productos ─────────────────────────────────────────────
-  app.post(  '/products',     { preHandler: [requirePermission('products:manage')] }, ctrl.create.bind(ctrl))
-  app.get(   '/products',     { preHandler: [requirePermission('products:manage')] }, ctrl.list.bind(ctrl))
+  // /import debe ir ANTES de /:id para evitar que Fastify interprete "import" como un UUID
+  app.post(  '/products/import', { preHandler: [requirePermission('products:manage')] }, ctrl.import.bind(ctrl))
+  app.post(  '/products',        { preHandler: [requirePermission('products:manage')] }, ctrl.create.bind(ctrl))
+  app.get(   '/products',        { preHandler: [requirePermission('products:manage')] }, ctrl.list.bind(ctrl))
   app.get(   '/products/:id', { preHandler: [requirePermission('products:manage')] }, ctrl.getOne.bind(ctrl))
   app.patch( '/products/:id', { preHandler: [requirePermission('products:manage')] }, ctrl.update.bind(ctrl))
   app.delete('/products/:id', { preHandler: [requirePermission('products:manage')] }, ctrl.remove.bind(ctrl))

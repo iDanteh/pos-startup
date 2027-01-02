@@ -4,6 +4,7 @@ import { LoginPage }         from '@/features/auth/LoginPage'
 import { PosPage }           from '@/features/pos/PosPage'
 import { DashboardPage }     from '@/features/dashboard/DashboardPage'
 import { CatalogPage }       from '@/features/catalog/CatalogPage'
+import { CatalogImportPage } from '@/features/catalog/CatalogImportPage'
 import { InventoryPage }     from '@/features/inventory/InventoryPage'
 import { TablesPage }        from '@/features/restaurant/TablesPage'
 import { KdsPage }           from '@/features/restaurant/KdsPage'
@@ -24,7 +25,8 @@ export const router = createBrowserRouter([
           { index: true, element: <Navigate to="/pos" replace /> },
           { path: '/pos',       element: <PosPage />       },
           { path: '/dashboard', element: <DashboardPage /> },
-          { path: '/catalog',   element: <CatalogPage />   },
+          { path: '/catalog',        element: <CatalogPage />        },
+          { path: '/catalog/import', element: <CatalogImportPage /> },
           { path: '/inventory', element: <InventoryPage /> },
           { path: '/tables',     element: <TablesPage />     },
           { path: '/kds',        element: <KdsPage />        },

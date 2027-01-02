@@ -1,11 +1,13 @@
 import { FastifyRequest, FastifyReply } from 'fastify'
 import { Pool                         } from 'pg'
+import { z }                            from 'zod'
 import { ProductRepository            } from '../infrastructure/repositories/ProductRepository'
 import { CategoryRepository           } from '../infrastructure/repositories/CategoryRepository'
 import { CreateProductHandler         } from '../application/commands/CreateProduct/CreateProductHandler'
 import { UpdateProductHandler         } from '../application/commands/UpdateProduct/UpdateProductHandler'
 import { DeleteProductHandler         } from '../application/commands/DeleteProduct/DeleteProductHandler'
 import { CreateCategoryHandler        } from '../application/commands/CreateCategory/CreateCategoryHandler'
+import { ImportProductsHandler        } from '../application/commands/ImportProducts/ImportProductsHandler'
 import { ListProductsHandler          } from '../application/queries/ListProducts/ListProductsHandler'
 import { GetProductHandler            } from '../application/queries/GetProduct/GetProductHandler'
 import { ListCategoriesHandler        } from '../application/queries/ListCategories/ListCategoriesHandler'
@@ -16,16 +18,32 @@ import {
   ListProductsSchema,
 } from './schemas/catalogSchemas'
 
+const ImportRowSchema = z.object({
+  name:            z.string().min(1),
+  barcode:         z.string().optional(),
+  price:           z.number().positive(),
+  cost:            z.number().min(0).optional(),
+  taxIncluded:     z.boolean().optional(),
+  categoryName:    z.string().optional(),
+  minStock:        z.number().min(0).optional(),
+  trackInventory:  z.boolean().optional(),
+})
+
+const ImportBodySchema = z.object({
+  rows: z.array(ImportRowSchema).min(1).max(2000),
+})
+
 export class CatalogController {
-  private productRepo:    ProductRepository
-  private categoryRepo:   CategoryRepository
-  private createProduct:  CreateProductHandler
-  private updateProduct:  UpdateProductHandler
-  private deleteProduct:  DeleteProductHandler
-  private createCategory: CreateCategoryHandler
-  private listProducts:   ListProductsHandler
-  private getProduct:     GetProductHandler
-  private listCategories: ListCategoriesHandler
+  private productRepo:     ProductRepository
+  private categoryRepo:    CategoryRepository
+  private createProduct:   CreateProductHandler
+  private updateProduct:   UpdateProductHandler
+  private deleteProduct:   DeleteProductHandler
+  private createCategory:  CreateCategoryHandler
+  private importProducts:  ImportProductsHandler
+  private listProducts:    ListProductsHandler
+  private getProduct:      GetProductHandler
+  private listCategories:  ListCategoriesHandler
 
   /**
    * Por qué construimos las dependencias aquí (Poor Man's DI):
@@ -37,11 +55,12 @@ export class CatalogController {
     this.categoryRepo   = new CategoryRepository(pool)
     this.createProduct  = new CreateProductHandler(this.productRepo)
     this.updateProduct  = new UpdateProductHandler(this.productRepo)
-    this.deleteProduct  = new DeleteProductHandler(this.productRepo)
-    this.createCategory = new CreateCategoryHandler(this.categoryRepo)
-    this.listProducts   = new ListProductsHandler(pool)
-    this.getProduct     = new GetProductHandler(pool)
-    this.listCategories = new ListCategoriesHandler(pool)
+    this.deleteProduct   = new DeleteProductHandler(this.productRepo)
+    this.createCategory  = new CreateCategoryHandler(this.categoryRepo)
+    this.importProducts  = new ImportProductsHandler(pool)
+    this.listProducts    = new ListProductsHandler(pool)
+    this.getProduct      = new GetProductHandler(pool)
+    this.listCategories  = new ListCategoriesHandler(pool)
   }
 
   // ── POST /products ────────────────────────────────────────
@@ -109,5 +128,16 @@ export class CatalogController {
   async listCats(req: FastifyRequest, reply: FastifyReply) {
     const categories = await this.listCategories.execute(req.ctx.tenantId)
     return reply.send(categories)
+  }
+
+  // ── POST /products/import ─────────────────────────────────
+  async import(req: FastifyRequest, reply: FastifyReply) {
+    const { rows } = ImportBodySchema.parse(req.body)
+    const result   = await this.importProducts.execute({
+      tenantId: req.ctx.tenantId,
+      userId:   req.ctx.userId,
+      rows,
+    })
+    return reply.send(result)
   }
 }
