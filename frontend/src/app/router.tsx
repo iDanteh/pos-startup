@@ -9,6 +9,7 @@ import { InventoryPage }     from '@/features/inventory/InventoryPage'
 import { TablesPage }        from '@/features/restaurant/TablesPage'
 import { KdsPage }           from '@/features/restaurant/KdsPage'
 import { AccountingPage }    from '@/features/accounting/AccountingPage'
+import { UsersPage }         from '@/features/users/UsersPage'
 import { ProtectedRoute }    from './ProtectedRoute'
 
 export const router = createBrowserRouter([
@@ -31,6 +32,7 @@ export const router = createBrowserRouter([
           { path: '/tables',     element: <TablesPage />     },
           { path: '/kds',        element: <KdsPage />        },
           { path: '/accounting', element: <AccountingPage /> },
+          { path: '/users',      element: <UsersPage />      },
         ],
       },
     ],

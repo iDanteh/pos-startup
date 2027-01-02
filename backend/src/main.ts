@@ -8,6 +8,7 @@ import { runMigrations            } from './shared/infrastructure/database/migra
 import { pool                     } from './shared/infrastructure/database/connection'
 import { eventBus                 } from './shared/infrastructure/events/EventBus'
 import { authRoutes               } from './modules/auth/http/auth.routes'
+import { usersRoutes             } from './modules/auth/http/users.routes'
 import { catalogRoutes           } from './modules/catalog/http/catalog.routes'
 import { inventoryRoutes         } from './modules/inventory/http/inventory.routes'
 import { salesRoutes             } from './modules/sales/http/sales.routes'
@@ -84,6 +85,7 @@ async function bootstrap() {
 
   // ── Módulos ───────────────────────────────────────────────
   await app.register(authRoutes,       { prefix: '/api/v1' })
+  await app.register(usersRoutes,      { prefix: '/api/v1' })
   await app.register(catalogRoutes,    { prefix: '/api/v1' })
   await app.register(inventoryRoutes,  { prefix: '/api/v1' })
   await app.register(salesRoutes,      { prefix: '/api/v1' })

@@ -120,6 +120,52 @@ export class RegisterTenantHandler {
       const accountingRepo = new AccountingRepository(this.pool)
       await accountingRepo.ensureDefaultAccounts(tenant.id, client)
 
+      // Crear roles por defecto del tenant
+      const DEFAULT_ROLES: { name: string; permissions: string[] }[] = [
+        {
+          name: 'CASHIER',
+          permissions: ['sales:create', 'products:manage'],
+        },
+        {
+          name: 'WAITER',
+          permissions: ['restaurant:read', 'restaurant:create', 'sales:create', 'products:manage'],
+        },
+        {
+          name: 'KITCHEN',
+          permissions: ['restaurant:kitchen'],
+        },
+        {
+          name: 'MANAGER',
+          permissions: [
+            'sales:create', 'sales:refund', 'sales:discount',
+            'inventory:read', 'inventory:write',
+            'products:manage',
+            'reports:view',
+            'restaurant:read', 'restaurant:create', 'restaurant:kitchen',
+            'accounting:view',
+          ],
+        },
+      ]
+
+      for (const role of DEFAULT_ROLES) {
+        const defaultRoleResult = await client.query(
+          `INSERT INTO roles (id, tenant_id, name, is_system, created_at)
+           VALUES (gen_random_uuid(), $1, $2, FALSE, NOW())
+           ON CONFLICT (tenant_id, name) DO NOTHING
+           RETURNING id`,
+          [tenant.id, role.name],
+        )
+        // Si el rol ya existía (DO NOTHING), no insertamos permisos duplicados
+        if (defaultRoleResult.rowCount === 0) continue
+        const defaultRoleId: string = defaultRoleResult.rows[0].id
+        for (const permission of role.permissions) {
+          await client.query(
+            `INSERT INTO role_permissions (role_id, permission) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
+            [defaultRoleId, permission],
+          )
+        }
+      }
+
       // Crear usuario owner
       const user = User.create({
         tenantId:     tenant.id,
