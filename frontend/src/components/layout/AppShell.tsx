@@ -3,21 +3,17 @@ import { Sidebar } from './Sidebar'
 
 /**
  * Shell principal de la app.
- * La pantalla /pos no usa el sidebar — tiene su propio layout full-screen dark.
+ * /pos y /kds mantienen su tema oscuro pero comparten el sidebar de navegación.
+ * overflow-hidden en el main evita doble scroll en pantallas con layout fijo.
  */
 export function AppShell() {
   const { pathname } = useLocation()
-  // Pantallas full-screen sin sidebar
-  const isFullscreen = pathname === '/pos' || pathname === '/kds'
-
-  if (isFullscreen) {
-    return <Outlet />
-  }
+  const isOperational = pathname === '/pos' || pathname === '/kds'
 
   return (
     <div className="flex h-screen overflow-hidden bg-shell">
       <Sidebar />
-      <main className="flex-1 overflow-y-auto">
+      <main className={isOperational ? 'flex-1 overflow-hidden' : 'flex-1 overflow-y-auto'}>
         <Outlet />
       </main>
     </div>

@@ -125,7 +125,7 @@ export function KdsPage() {
   const commandaList = Array.from(comandas.values())
 
   return (
-    <div className="pos-dark flex h-screen flex-col bg-pos-bg overflow-hidden">
+    <div className="pos-dark flex h-full flex-col bg-pos-bg overflow-hidden">
 
       {/* Header */}
       <div className="flex items-center justify-between border-b border-pos-border px-6 py-4 shrink-0">

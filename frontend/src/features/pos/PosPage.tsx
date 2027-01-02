@@ -1,10 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus, Minus, Trash2, ShoppingBag, LogOut, AlertCircle, LayoutDashboard } from 'lucide-react'
-import { useNavigate } from 'react-router'
+import { Plus, Minus, Trash2, ShoppingBag, AlertCircle } from 'lucide-react'
 import { listProducts, listCategories, type ProductDto } from '@/api/products'
 import { getCurrentSession, openSession, createSale } from '@/api/sales'
-import { useAuthStore }   from '@/features/auth/authStore'
 import { usePosStore, calcTicketTotals } from './posStore'
 import { PaymentModal }   from './PaymentModal'
 import { Spinner }        from '@/components/ui/Spinner'
@@ -14,9 +12,7 @@ import { cn }             from '@/lib/cn'
 import { formatMXN }      from '@/lib/format'
 
 export function PosPage() {
-  const navigate     = useNavigate()
   const qc           = useQueryClient()
-  const { logout }   = useAuthStore()
   const pos          = usePosStore()
   const setSession   = usePosStore(s => s.setSession)
 
@@ -89,7 +85,7 @@ export function PosPage() {
   // ── Sin sesión abierta ─────────────────────────────────────────────────
   if (!sessionLoading && !session) {
     return (
-      <div className="pos-dark flex h-screen flex-col items-center justify-center gap-8 bg-pos-bg">
+      <div className="pos-dark flex h-full flex-col items-center justify-center gap-8 bg-pos-bg">
         <div className="text-center space-y-3">
           <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-pos-surface-2 border border-pos-border">
             <ShoppingBag className="size-7 text-pos-fg-2" />
@@ -101,12 +97,6 @@ export function PosPage() {
           <Button variant="accent" size="xl" loading={openMut.isPending} onClick={() => openMut.mutate()}>
             Abrir turno
           </Button>
-          <button
-            onClick={() => { logout(); navigate('/login') }}
-            className="text-small-13 text-pos-fg-2 hover:text-pos-fg transition-colors"
-          >
-            Cambiar de usuario
-          </button>
         </div>
       </div>
     )
@@ -114,7 +104,7 @@ export function PosPage() {
 
   // ── POS principal ──────────────────────────────────────────────────────
   return (
-    <div className="pos-dark flex h-screen overflow-hidden bg-pos-bg">
+    <div className="pos-dark flex h-full overflow-hidden bg-pos-bg">
 
       {/* ── Columna izquierda: catálogo ──────────────────────── */}
       <div className="flex flex-1 flex-col overflow-hidden border-r border-pos-border">
@@ -133,20 +123,6 @@ export function PosPage() {
           <Badge variant="accent" className="shrink-0">
             {session?.status === 'OPEN' ? 'TURNO ABIERTO' : 'CERRADO'}
           </Badge>
-          <button
-            onClick={() => navigate('/dashboard')}
-            className="rounded-sm p-2 text-pos-fg-2 hover:bg-pos-surface hover:text-pos-fg transition-colors"
-            title="Dashboard"
-          >
-            <LayoutDashboard className="size-4" />
-          </button>
-          <button
-            onClick={() => { logout(); navigate('/login') }}
-            className="rounded-sm p-2 text-pos-fg-2 hover:bg-pos-surface hover:text-pos-fg transition-colors"
-            title="Salir"
-          >
-            <LogOut className="size-4" />
-          </button>
         </div>
 
         {/* Filtros de categoría */}
